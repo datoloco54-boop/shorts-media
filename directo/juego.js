@@ -102,7 +102,7 @@ async function partida(datos){
     fase='vota';$('tiempo').hidden=false;fin=performance.now()+VOTAR*1000;coloca();pinta('','Escribe 1 o 2 en el chat',act.t);
     const h=await di(act.id+'_p');
     if(ronda%4==2&&h<9){await espera(h+.6);di('disfraz')}
-    let u=6;while(performance.now()<fin){await espera(.1);const q=Math.ceil((fin-performance.now())/1000);if(q<u&&q>0&&q<6){u=q;nota(700,0,.09,.12,'square')}}
+    let u=6,dicho=0;while(performance.now()<fin){await espera(.1);const queda=(fin-performance.now())/1000;if(!dicho&&queda<11&&queda>6&&![...G.values()].some(g=>g.v!==null)){dicho=1;gesto=1;$('sobre').textContent='¿Nadie se atreve? Escribe 1 o 2';di('d_vota'+ronda%3)}const q=Math.ceil((fin-performance.now())/1000);if(q<u&&q>0&&q<6){u=q;nota(700,0,.09,.12,'square')}}
     fase='tension';$('sobre').textContent='¡Tiempo!';await espera(await di('tiempo')+.7);
     for(let i=0;i<7;i++)nota(110+i*9,i*.14,.1,.16,'sawtooth');temblor=1.1;await espera(1.1);
     fase='revela';$('tiempo').hidden=true;const mal=act.v?0:1;abre=mal;
@@ -115,21 +115,34 @@ async function partida(datos){
   }}
 // ---- El cohete de Lolo: el público escribe lo que quiere y Lolo decide
 const VOZ={};async function vuelo(J){
-  const uno=a=>{const k=Math.floor(Math.random()*J[a].length);return VOZ[a]===k?(VOZ[a]=(k+1)%J[a].length):(VOZ[a]=k)};let bordo=[],no=0,callado=0;
+  const uno=a=>{const k=Math.floor(Math.random()*J[a].length);return VOZ[a]===k?(VOZ[a]=(k+1)%J[a].length):(VOZ[a]=k)};let bordo=[],no=0,quieto0=performance.now(),seguro=0,turnos=0,ideas=[];
+  const hay=()=>[...G.values()].some(g=>g.v===null&&!g.cae),pausa=async s=>{const f=performance.now()+s*1000;while(performance.now()<f&&!hay())await espera(.1)};
+  const despega=async voz=>{pinta('cambia','¡Despegue!',bordo.map(x=>x.n).join(', '));temblor=2.6;await espera(await di(voz));
+      temblor=1.5;sube=1;for(let i=0;i<14;i++)nota(70+i*14,i*.16,.25,.14,'sawtooth');await espera(3.4);for(const x of bordo)if(G.get(x.id)===x)fuera(x.id);bordo=[];marca();sube=0;K.position.y=9;baja=1;await espera(1.6)};
+  // Sin comentarios: Lolo pregunta, reta o enseña un ejemplo con un muñeco rotulado como «Ejemplo». Para en cuanto alguien escribe.
+  const anima=async()=>{
+    if(bordo.length&&performance.now()-quieto0>45000){await despega('c_pocos');quieto0=performance.now();return}
+    if(!ideas.length){const e=baraja(J.ejemplos.map((x,i)=>['e'+i,x]));baraja(J.anima.map((x,i)=>['a'+i,x])).forEach((x,i)=>{ideas.push(x);if(i%3==1&&e.length)ideas.push(e.pop())})}
+    const[id,x]=ideas.shift();gesto=1;turnos++;[660,880].forEach((f,i)=>nota(f,i*.1,.12,.07));
+    if(id[0]=='a'){pinta('anima',x.s,x.t);if(x.seguro)seguro=1;await pausa(await di('c_'+id)+(turnos>13?9:4.5));return}
+    const g={id:'ejemplo',n:'Ejemplo',sem:turnos,v:'demo',racha:0,r:rotulo('Ejemplo'),e:1.25,u:ronda,orden:0};S.add(g.r);viste(g);G.set(g.id,g);salta(g,TX,0,0,.55);
+    pinta('anima',x.s,x.t);const s=await di('c_'+id);await espera(Math.max(.8,s*.6));
+    if(x.d)muta(g,x.d);else{temblor=.5;await espera(.4);abre=2;g.cae=1;g.vy=0;g.k=1;g.giro=4;nota(500,0,.5,.12,'sawtooth',90)}
+    await pausa(2.6);abre=null;if(G.get(g.id)===g)fuera(g.id);await pausa(3)};
   const marca=()=>$('bordo').lastChild.textContent=`${bordo.length} de ${ASIENTOS}`;marca();$('tiempo').hidden=true;
   const llama=()=>pinta('','Escribe lo que quieras en el chat','¿Por qué quieres subir al cohete?');llama();gesto=1;await espera(await di('c_hola')+.2);
   for(;;){ronda++;
     const lista=[...G.values()].filter(g=>g.v===null&&!g.cae).sort((a,b)=>a.orden-b.orden),g=lista[0];
-    if(!g){if(callado++%60==0){llama();if(callado>1)di('c_llama')}await espera(.25);continue}callado=1;
+    if(!g){if(performance.now()-quieto0<3000)await pausa(.5);else await anima();continue}
     const prisa=lista.length>8?.6:1;g.v='turno';quita(g);g.e=1.25;salta(g,TX,0,0,.55);sucio=true;nota(440,0,.12,.06,'sine',700);
     const texto=g.texto;pinta('',g.n,texto);await espera((1.3+Math.min(2.2,texto.length*.025))*prisa+.3);
     if(g.cosa&&g.cosa!=g.dis){muta(g,g.cosa);pinta('cambia',`¡Ahora eres ${J.cosas[g.cosa]}!`,texto);await espera(Math.max(1.5,await di('t_'+g.cosa)+.25))}
-    const si=no>=2||Math.random()<(g.dis?.8:SUBEN);
-    if(si){no=0;const k=uno('sube');pinta('si',J.sube[k],texto);g.feliz=1;suelta(TX,1.5,0,34,4,FIESTA,6);[523,784,1047].forEach((f,i)=>nota(f,i*.07,.16,.09));gesto=1;const s=await di('sube'+k);await espera(.55);
+    const si=seguro||no>=2||Math.random()<(g.dis?.8:SUBEN);
+    seguro=0;if(si){no=0;const k=uno('sube');pinta('si',J.sube[k],texto);g.feliz=1;suelta(TX,1.5,0,34,4,FIESTA,6);[523,784,1047].forEach((f,i)=>nota(f,i*.07,.16,.09));gesto=1;const s=await di('sube'+k);await espera(.55);
       g.feliz=0;g.v='bordo';salta(g,CX,1.6,.1,.75);bordo.push(g);await espera(.75);g.dentro=1;marca();nota(900,0,.1,.1,'square');bote=1;await espera(Math.max(.3,(s-1.2)*prisa))}
     else{no++;const k=uno('agua');pinta('no',J.agua[k],texto);temblor=.7;const s=await di('agua'+k);await espera(.7);abre=2;g.cae=1;g.vy=0;g.k=1;g.giro=(Math.random()-.5)*7;nota(500,0,.5,.12,'sawtooth',90);await espera(Math.max(1.5,s-.7)*prisa+.2);abre=null;if(G.get(g.id)===g)fuera(g.id);await espera(.3)}
-    if(bordo.length>=ASIENTOS){pinta('cambia','¡Despegue!',bordo.map(x=>x.n).join(', '));temblor=2.6;await espera(await di('c_lleno'));
-      temblor=1.5;sube=1;for(let i=0;i<14;i++)nota(70+i*14,i*.16,.25,.14,'sawtooth');await espera(3.4);for(const x of bordo)if(G.get(x.id)===x)fuera(x.id);bordo=[];marca();sube=0;K.position.y=9;baja=1;await espera(1.6)}
+    if(bordo.length>=ASIENTOS)await despega('c_lleno');
+    quieto0=performance.now();
   }}
 let sube=0,baja=0,vk=0,bote=0;
 // ---- Dibujo
@@ -166,8 +179,9 @@ requestAnimationFrame(cuadro);
 // ---- Ensayo: público inventado. Nunca se mezcla con un chat real.
 const BOTS=['Paqui','Iker_07','LolaMix','ElDelQuinto','Croqueta92','Nerea','TitoJuan','Mar','Dani.gg','Sofi','Abuela Pepi','Hugo','Valen','Santi','CamiTv','Bea','Leo','Xavi','Rocío','Tomás'];
 const DICEN=['llevo tortilla','huyo de mi jefe 😅','quiero ir en primera','mi ex vive en la Tierra','porque sí','soy pirata','tengo hambre','¡déjame subir!','quiero ver a mi abuela','no tengo wifi en casa','sé pilotar, creo','me da miedo volar','vengo por el fútbol','hoy es mi cumple 🎂','soy un robot','traigo croquetas para todos','quiero ver Marte','mi gato me ha echado','no he hecho los deberes','me lo merezco','Lolo, guapo','ayer soñé con este cohete','soy la reina de mi barrio','siempre es lunes aquí abajo'];
+let mudo=false;$('callar').onclick=()=>{mudo=!mudo;$('callar').textContent=mudo?'Que vuelva el público':'Probar sin comentarios'};
 function ensayo(){let i=0;const de=a=>a[Math.floor(Math.random()*a.length)];
-  const habla=n=>{const x=Math.random();comentario({id:'b'+n,nombre:n,texto:modo=='cohete'||x<.18?de(DICEN):x<.6?'1':'2'})};
+  const habla=n=>{if(mudo)return;const x=Math.random();comentario({id:'b'+n,nombre:n,texto:modo=='cohete'||x<.18?de(DICEN):x<.6?'1':'2'})};
   for(const n of BOTS.slice(0,4))setTimeout(()=>habla(n),500+i++*700);
   (function sigue(){setTimeout(()=>{const n=de(BOTS);if(modo!='cohete'||!G.has('b'+n)&&G.size<9)habla(n);sigue()},modo=='cohete'?1500+Math.random()*2500:350+Math.random()*750)})()}
 // ---- Chat real de YouTube, leído desde la propia página (la clave se queda en este navegador)

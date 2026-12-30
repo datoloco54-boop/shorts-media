@@ -39,7 +39,7 @@ button{font:17px Lilita,system-ui,sans-serif;min-height:46px;border:0;border-rad
 #real input{flex:none}#real{flex-direction:column;width:100%}#real button{font-size:18px!important}#estado{top:52cqw;text-align:center;font:600 13px system-ui;text-shadow:0 1px 3px #0b1d4b}#aviso{color:#ffe27a}
 #inicio button{font-size:max(19px,5.4cqw);padding:10px 30px}
 .globo{position:absolute;left:0;top:0;max-width:44cqw;width:max-content;background:#fff;color:#1c1446;font:700 max(12px,3.7cqw)/1.2 system-ui,sans-serif;padding:1.5cqw 2.6cqw;border-radius:3cqw;box-shadow:0 .6cqw 0 #1c144655;text-align:center;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;will-change:transform}
-#frase{overflow-wrap:anywhere}#panel.cambia{background:#7c3fe0;color:#fff}
+#frase{overflow-wrap:anywhere}#ensayo button{min-height:44px;padding:0 10px;font:600 13px system-ui,sans-serif;background:none;color:#fff;text-decoration:underline}#panel.anima{background:#ffcf1f}#panel.cambia{background:#7c3fe0;color:#fff}
 #bordo{right:3cqw;width:35cqw;background:#ff3b4e;font-size:6cqw;display:none}
 [data-modo=cohete] #bordo{display:block}[data-modo=cohete] :is(#v0,#v1){display:none}
 fieldset{border:0;margin:0;padding:0;display:grid;gap:8px;width:100%}
@@ -60,7 +60,7 @@ fieldset b{display:block;font:20px Lilita,sans-serif}fieldset :checked+span{back
 <div id="estado" class="capa" hidden></div><div id="bordo" class="voto">A BORDO<small>0 de 8</small></div><div id="marca">@datoloco54</div>
 <div id="abajo" class="capa"><div id="feed"></div>
 <form id="f"><input id="txt" autocomplete="off" maxlength="200" placeholder="Escribe lo que quieras" aria-label="Escribe como un espectador"><button>Enviar</button></form>
-<p id="ensayo">Ensayo: el público es inventado, menos tú</p></div>
+<p id="ensayo">Ensayo: el público es inventado, menos tú <button type="button" id="callar">Probar sin comentarios</button></p></div>
 </div>
 <div id="inicio"><h1>Lolo en directo</h1>
 <fieldset><legend class="oculto">Elige el juego</legend>

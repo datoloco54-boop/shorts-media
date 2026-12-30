@@ -21,14 +21,31 @@ export function une(ps){
   return g;
 }
 const ROPA=['#ff5a3c','#ffb400','#19b36b','#1497e8','#e83e8c','#00b5ad','#f77f00','#3f5bff'],PIEL=['#ffd3ad','#e8a878','#b97747','#7d4a2b'],PELO=['#2b1a14','#5a3218','#c9862b','#d9482b','#151515'],PANT=['#26315f','#3b3b46','#5b3d2a','#1f5a86'];
-export const DISFRAZ={pirata:/pirata/,rey:/\b(rey|reina|princesa|principe)\b/,astronauta:/astronauta/,gallina:/gallin|pollo/,bruja:/\bbruj/,chef:/\b(chef|cociner)/,robot:/robot/,payaso:/payas/,piloto:/pilot/,fantasma:/fantasm/};
+export const DISFRAZ={astronauta:/astronaut/,pirata:/pirata/,rey:/\b(rey|reina|princesa|principe|vip|rico|rica|millonari[oa]|dinero)\b/,gallina:/gallin|pollo/,bruja:/\bbruj/,chef:/\b(chef|cociner)/,robot:/robot/,payaso:/payas/,piloto:/pilot/,fantasma:/fantasm|\bmied/,
+  // cosas: el muñeco entero se convierte en el objeto
+  maleta:/malet|vacacion|viaj|\bjefe|\blunes\b|trabaj|curro|\bhuy|escap/,corazon:/corazon|\bamor|enamor|novi[oa]|\bex\b|\bbeso/,croqueta:/croquet|abuel|tortilla|jamon/,pizza:/pizz|hambre|\bcomer|\bcena/,balon:/balon|futbol|\bgol\b|messi|cristiano|madrid|\bbarca|\bbetis|\batleti/,cactus:/cactus|desierto|\bplanta/,movil:/\bmovil|telefono|tiktok|youtube|iphone|android|\bwifi/,regalo:/regal|cumple|navidad|reyes magos/,marciano:/marcian|extraterr|\balien|\bovni|\bmarte\b/,gato:/\bgat[oa]|michi|\bmiau/};
 function cabeza(p,piel,pelo,y=1.24){
   p.push([caja(.5,.48,.46,.12),piel,0,y,0]);
   for(const s of[-1,1])p.push([bola(.055,12,8),'#ffffff',s*.11,y+.03,.225,0,0,0,1,1.15,.4],[bola(.034,10,8),'#1b1020',s*.11,y+.025,.247,0,0,0,1,1.15,.4]);
   p.push([caja(.15,.035,.03,.012),'#7a2a2a',0,y-.12,.226]);
   if(pelo)p.push([caja(.54,.17,.5,.07),pelo,0,y+.2,-.02],[caja(.54,.3,.14,.06),pelo,0,y+.1,-.2]);
 }
+function rostro(p,y,z,e=1){for(const s of[-1,1])p.push([bola(.1*e,16,10),'#ffffff',s*.15*e,y,z,0,0,0,1,1.2,.45],[bola(.055*e,12,8),'#1b1020',s*.14*e,y-.01,z+.035,0,0,0,1,1.2,.5]);p.push([bola(.07*e,12,8),'#7a1f2a',0,y-.21*e,z,0,0,0,1.2,.7,.4])}
+const disco=(r,g)=>cil(r,r,g,28).rotateX(Math.PI/2);
+const COSAS={
+  maleta(p){p.push([caja(.8,.95,.42,.12),'#ff4fa0',0,.95,0],[caja(.06,.18,.08,.03),'#8a8fa3',-.17,1.5,0],[caja(.06,.18,.08,.03),'#8a8fa3',.17,1.5,0],[caja(.42,.07,.1,.03),'#4a4f63',0,1.6,0]);for(const x of[-.27,.27])p.push([caja(.05,.96,.44,.02),'#d92f80',x,.95,0]);rostro(p,1.06,.22);return['#ff4fa0',.46]},
+  pizza(p){p.push([disco(.55,.16),'#d98a3a',0,1.02,0],[disco(.48,.2),'#ffd24a',0,1.02,.005]);for(const[x,y]of[[-.3,.25],[.3,.22],[-.33,-.12],[.33,-.15],[0,.36],[0,-.36]])p.push([disco(.085,.03),'#d8362a',x,1.02+y,.115]);rostro(p,1.06,.12);return['#d98a3a',.6]},
+  balon(p){p.push([bola(.5,28,20),'#ffffff',0,1,0]);for(const[a,b]of[[0,1.5],[1.05,.2],[-1.05,.2],[.6,-.95],[-.6,-.95],[2.2,.3],[-2.2,.3]])p.push([bola(.15,8,6),'#1b1b26',.44*Math.sin(a)*Math.cos(b),1+.44*Math.sin(b),.44*Math.cos(a)*Math.cos(b)]);rostro(p,1.06,.49,.95);return['#ffffff',.52]},
+  corazon(p){const h=new T.Shape();h.moveTo(0,-.55);h.bezierCurveTo(-.95,.1,-.55,.65,0,.25);h.bezierCurveTo(.55,.65,.95,.1,0,-.55);p.push([new T.ExtrudeGeometry(h,{depth:.2,bevelSize:.07,bevelThickness:.07,bevelSegments:4,curveSegments:14}),'#ff2b55',0,1.05,-.1]);rostro(p,1.1,.18);return['#ff2b55',.56]},
+  croqueta(p){p.push([new T.CapsuleGeometry(.36,.55,8,24),'#c9822e',0,1,0]);for(let i=0;i<46;i++){const a=i*2.4,y=-.55+1.1*i/45;p.push([caja(.07,.05,.06,.015),i%2?'#e3a34c':'#a8641d',.36*Math.cos(a)*(Math.abs(y)>.4?.8:1),1+y,.36*Math.sin(a)*(Math.abs(y)>.4?.8:1),a,a])}rostro(p,1.12,.34);return['#c9822e',.4]},
+  cactus(p){p.push([new T.CapsuleGeometry(.3,.6,8,20),'#2faa4f',0,1.05,0]);for(let i=0;i<10;i++){const a=i*.628;p.push([caja(.03,.8,.03,.01),'#1f8a3c',.3*Math.cos(a),1.05,.3*Math.sin(a)])}p.push([bola(.13),'#ff5fa8',.08,1.68,0],[bola(.1),'#ffd21f',.08,1.76,.02]);rostro(p,1.2,.29);return['#2faa4f',.38]},
+  movil(p){p.push([caja(.68,1.15,.15,.07),'#20222e',0,1.05,0],[caja(.58,.98,.03,.01),'#35c6ff',0,1.05,.075],[caja(.2,.04,.03,.01),'#20222e',0,1.5,.09]);rostro(p,1.14,.1);return['#20222e',.42]},
+  regalo(p){p.push([caja(.82,.75,.7,.05),'#ff3b4e',0,.88,0],[caja(.9,.18,.78,.05),'#ff5a6a',0,1.3,0],[caja(.16,.98,.8,.02),'#ffd21f',0,.9,-.02],[new T.TorusGeometry(.13,.05,8,18),'#ffd21f',-.14,1.48,0,0,0,.5],[new T.TorusGeometry(.13,.05,8,18),'#ffd21f',.14,1.48,0,0,0,-.5]);rostro(p,.98,.39);return['#ff3b4e',.47]},
+  marciano(p){p.push([caja(.42,.5,.28,.12),'#7a49e0',0,.72,0],[bola(.36,24,18),'#5fd84a',0,1.3,0,0,0,0,1.15,1,.95]);for(const s of[-1,1])p.push([cil(.018,.018,.28),'#5fd84a',s*.16,1.72,0,0,0,-s*.3],[bola(.06),'#ffd21f',s*.2,1.87,0]);p.push([bola(.17,20,14),'#ffffff',0,1.36,.28,0,0,0,1,1,.6],[bola(.09,14,10),'#1b1020',0,1.36,.37,0,0,0,1,1,.5],[bola(.08),'#7a1f2a',0,1.12,.3,0,0,0,1.5,.5,.4]);return['#5fd84a',.3]},
+  gato(p){p.push([caja(.46,.5,.32,.12),'#ff9a3d',0,.74,0],[caja(.62,.5,.48,.16),'#ff9a3d',0,1.25,0],[bola(.12),'#ffe3c2',0,1.15,.22,0,0,0,1.4,.8,.6],[bola(.035),'#e0506a',0,1.2,.3]);for(const s of[-1,1]){p.push([new T.ConeGeometry(.12,.24,4),'#ff9a3d',s*.2,1.58,0,0,.78],[bola(.055,12,8),'#1b1020',s*.14,1.31,.235,0,0,0,1,1.3,.5]);for(const y of[1.12,1.18])p.push([caja(.2,.012,.012,.004),'#ffffff',s*.3,y,.25,0,0,s*.12])}for(const x of[-.12,0,.12])p.push([caja(.05,.15,.05,.02),'#d96f14',x,1.46,.16]);p.push([new T.TorusGeometry(.24,.06,8,16,2.6),'#ff9a3d',.12,.72,-.3,0,1.57]);return['#ff9a3d',.33]}
+};
 export function persona(sem,dis){
+  if(COSAS[dis]){const p=[],[c,ancho]=COSAS[dis](p),G=monta(une(p),c,'#ffffff',c);G.b.forEach((a,i)=>a.position.x=(i?1:-1)*ancho);return G}
   const r=k=>{const x=Math.sin(sem*12.9898+k*78.233)*43758.5453;return x-Math.floor(x)},de=(a,k)=>a[Math.floor(r(k)*a.length)];
   let ropa=de(ROPA,1),piel=de(PIEL,2),pelo=de(PELO,3),pant=de(PANT,4),mano=piel;const p=[],y=1.24;
   if(dis=='astronauta'){ropa=pant=mano='#f4f6fb'}
@@ -65,4 +82,11 @@ export function lolo(){
   G.b.forEach((a,i)=>a.position.x=(i?1:-1)*.4);
   const b=new T.Mesh(une([[bola(.075,16,10),'#7a1f2a']]),mat);b.position.set(0,1.29,.315);b.scale.set(1,.2,.4);G.add(b);G.boca=b;
   return G;
+}
+
+export function cohete(){
+  const p=[[cil(.72,.86,2.1,32),'#ffffff',0,1.6,0],[new T.ConeGeometry(.72,1.15,32),'#ff3b4e',0,3.22,0],[bola(.09),'#ffd21f',0,3.82,0],[cil(.88,.88,.2,32),'#ff3b4e',0,.62,0],[cil(.5,.66,.34,24),'#5b6178',0,.38,0],[cil(.745,.745,.14,32),'#ffd21f',0,2.5,0]];
+  for(let i=0;i<3;i++){const a=i*2.094+.52;p.push([caja(.62,1,.14,.05),'#ff3b4e',.98*Math.cos(a),.72,.98*Math.sin(a),0,-a])}
+  for(const[x,y]of[[-.36,2.08],[.36,2.08],[0,1.35]]){const z=Math.sqrt(.62-x*x);p.push([new T.TorusGeometry(.21,.055,10,24),'#ffd21f',x,y,z,0,x*1.4],[disco(.2,.05),'#35c6ff',x,y,z-.01,0,x*1.4])}
+  const m=new T.Mesh(une(p),mat);m.castShadow=true;return m;
 }

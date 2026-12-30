@@ -59,7 +59,7 @@ function suma(){if(enFiesta())return;if(++energia>=PIDE[Math.min(nivelF,PIDE.len
 // ---- Sonido
 let ac,an,volMusica,fuente;const buf={},nivel=new Uint8Array(256);
 let voces;   // voces.json: cada frase en MP3, en base64
-async function carga(id){if(!buf[id])buf[id]=(voces??=fetch('voces.json?v=11').then(r=>r.json())).then(v=>ac.decodeAudioData(Uint8Array.from(atob(v[id]),c=>c.charCodeAt(0)).buffer)).catch(()=>{buf[id]=null});return buf[id]}
+async function carga(id){if(!buf[id])buf[id]=(voces??=fetch('voces.json?v=12').then(r=>r.json())).then(v=>ac.decodeAudioData(Uint8Array.from(atob(v[id]),c=>c.charCodeAt(0)).buffer)).catch(()=>{buf[id]=null});return buf[id]}
 async function di(id){const b=await carga(id);try{fuente?.stop()}catch{}if(!b)return 2.5;fuente=ac.createBufferSource();fuente.buffer=b;fuente.connect(an);fuente.start();return b.duration}
 function nota(f,t=0,d=.12,g=.12,tipo='triangle',f2=f){const o=ac.createOscillator(),a=ac.createGain(),t0=ac.currentTime+t;o.type=tipo;o.frequency.setValueAtTime(f,t0);o.frequency.exponentialRampToValueAtTime(f2,t0+d);a.gain.setValueAtTime(g,t0);a.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(a).connect(ac.destination);o.start(t0);o.stop(t0+d)}
 function chof(){const n=ac.sampleRate*.35,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**2;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=1400;g.gain.value=.22;s.connect(f).connect(g).connect(ac.destination);s.start()}
@@ -106,7 +106,7 @@ function comentario({id,nombre:n,texto}){
   let g=G.get(id);
   if(!g){if(G.size>=MAXIMO+3){const v=[...G].filter(a=>a[1].v===null).sort((a,b)=>a[1].u-b[1].u)[0];if(modo!='dato'||!v||v[1].u>=ronda)return;fuera(v[0])}
     let sem=0;for(const c of id)sem=(sem*31+c.charCodeAt(0))%9973;g={id,n,sem,v:null,racha:0,r:rotulo(n),e:1,orden:orden++};S.add(g.r);if(NV.get(id)>1)renombra(g);viste(g);G.set(id,g);sucio=true;nota(520,0,.1,.05,'sine',880)}
-  g.visto=performance.now();if(g.v==='flota'){g.v=null;g.orden=orden++;if(g.fl){g.m.remove(g.fl);g.fl=null}sucio=true}
+  g.visto=ultHab=performance.now();if(g.v==='flota'){g.v=null;g.orden=orden++;if(g.fl){g.m.remove(g.fl);g.fl=null}sucio=true}
   g.u=ronda;g.texto=crudo;if(modo!='hucha')suma();suelta(g.m.position.x,Math.max(.6,g.m.position.y+1.4),g.m.position.z,10,3.4,FIESTA,4);
   const d=Object.keys(DISFRAZ).find(k=>DISFRAZ[k].test(t));if(modo=='cohete'){const p=PLANETAS.find(p=>p.re.test(t));g.pl=p;if(p)pide1.set(id,p);g.resp=RESP.find(x=>x[1].test(t))}
   if(modo=='hucha'){g.num=numero(t);if(g.v!=='turno'&&!g.cae)globo(g,crudo);return}
@@ -160,7 +160,7 @@ const VOZ={};async function vuelo(J){
       if(solo){salta(gata,CX,1.6,.1,.8);gata.v='demo';pinta('anima','Nadie a bordo',`La gata Lía se va a ${p.n}`)}else pinta('cambia',`¡Rumbo a ${p.n}!`,bordo.map(x=>x.n).join(', '));
       temblor=2.6;const s=await di(solo?'c_vacio':lleno?'c_lleno':'c_pocos');await espera(solo?Math.max(1,s*.7):s);if(solo)gata.dentro=1;
       temblor=1.5;sube=1;for(let i=0;i<14;i++)nota(70+i*14,i*.16,.25,.14,'sawtooth');await espera(2.1);await funde(true);
-      const van=(solo?[gata]:bordo).filter(x=>G.get(x.id)===x),ancho=Math.min(6,(van.length-1)*1.5);sube=0;enEsp=1;ESP.entra(p);
+      const van=(solo?[gata]:bordo).filter(x=>G.get(x.id)===x),ancho=Math.min(4.4,(van.length-1)*1.4);sube=0;enEsp=1;ESP.entra(p);
       van.forEach((x,i)=>{x.dentro=0;x.v='viaje';x.feliz=1;x.e=van.length>4?.85:1.1;const c=[-ancho/2+(van.length>1?i*ancho/(van.length-1):0)+(van.length<3?.9:0),YE-2+(i%2)*.9,1.2];x.m.position.set(c[0],c[1]-6,c[2]);salta(x,...c,1.1)});
       pinta('si',`¡Hemos llegado a ${p.n}!`,p.d);await funde(false);const v=await di('v_'+p.id);await espera(Math.max(6.5,v+1.6));await funde(true);
       enEsp=0;ESP.sale();turnoP++;pide1.clear();for(const x of van)if(G.get(x.id)===x){x.dentro=0;x.m.position.set(CX-1+Math.random()*2,8,1);if(x.casa)aCasa(x);else aFlota(x,2.2)}
@@ -193,40 +193,52 @@ const VOZ={};async function vuelo(J){
     quieto0=performance.now();
   }}
 // ---- La hucha exacta: cada uno echa un número de monedas y hay que llenarla justo. No vale repetir número ni pasarse.
-// Si no escribe nadie, la pandilla echa monedas pequeñas hasta dejarla a medias: terminarla justo le toca al público.
-let HMAX=50,meta=100,total=0;const falta=()=>meta-total,METAS=[100,150,200,300,500,750,1000];
+// La pandilla solo echa monedas si no hay nadie escribiendo, como mucho hasta la mitad, y las retira si estorban a un comentario real.
+// Quien escribe ve la pantalla con retraso: si su número valía con lo que veía hace un momento, la hucha no revienta.
+const RETRASO=60000,CALLA=90000;   // margen para el retraso de YouTube, y silencio del chat antes de que juegue la pandilla
+let HMAX=50,meta=100,total=0,ultHab=-1e9;const falta=()=>meta-total,METAS=[100,150,200,300,500,750,1000];
 const NUM={un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiuno:21,veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29,treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90,cien:100};
 function numero(t){const d=t.match(/\d{1,6}/);if(d)return+d[0];const p=t.split(/[^a-z]+/).filter(Boolean);for(let i=0;i<p.length;i++){const n=NUM[p[i]];if(n===undefined||(p[i].startsWith('un')&&p[i].length<4&&p.length>1))continue;return n>=30&&n<100&&p[i+1]=='y'&&NUM[p[i+2]]<10?n+NUM[p[i+2]]:n}return null}
 const CM=new T.CylinderGeometry(.42,.42,.1,32),vuelan=[];
 function moneda(n,g){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#ffcf1f';x.fillRect(0,0,128,128);x.strokeStyle='#e09a00';x.lineWidth=9;x.beginPath();x.arc(64,64,54,0,7);x.stroke();x.fillStyle='#7a4a00';x.font='64px Lilita,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(n,64,68,92);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;
   const lado=new T.MeshStandardMaterial({color:'#e0a010',roughness:.4}),cara=new T.MeshStandardMaterial({map:t,roughness:.4}),m=new T.Mesh(CM,[lado,cara,cara]);m.castShadow=true;S.add(m);const p=g.m.position;vuelan.push({m,k:0,a:[p.x,p.y+1.6,p.z],t})}
 async function hucha(J){
-  let nivel=0,usados=[],fallos=0,ultReal=performance.now(),ultPandi=performance.now()-3000,vi=0,quien=new Map(),habla0=0,nPandi=0,apuro=0;
+  let nivel=0,usados=[],fallos=0,ultPandi=performance.now()-6000,hist=[],ret=null,vi=0,quien=new Map(),habla0=0,nPandi=0,apuro=0,tope=0;
   const voz=async id=>{habla0=performance.now();return di(id)},fijo=()=>{const f=falta();pinta('',`Hucha ${nivel+1}: juntad ${meta} monedas justas`,`${f==1?'Falta':'Faltan'} ${f}`)},
-  barra=()=>{const e=$('energia');e.firstChild.style.transform=`scaleX(${Math.min(1,total/meta)})`;e.lastChild.textContent=`${total} de ${meta} monedas`;$('bordo').lastChild.textContent=usados.length?usados.slice(-10).reverse().join(' · '):'ninguno'};
-  const nueva=()=>{total=0;usados=[];quien=new Map();meta=METAS[Math.min(nivel,METAS.length-1)];HMAX=meta<=200?50:100;apuro=0;lleno=0;$('invita').lastChild.textContent=`del 1 al ${HMAX}`;fijo();barra()};
+  barra=()=>{const e=$('energia');e.firstChild.style.transform=`scaleX(${Math.min(1,total/meta)})`;e.lastChild.textContent=`${total} de ${meta} monedas`;$('bordo').lastChild.textContent=usados.length?usados.slice(-10).reverse().map(x=>x.n).join(' · '):'ninguno'};
+  // lo que se ha visto en pantalla y lo que se recupera si se recarga la página
+  const anota=()=>{const t=performance.now();hist.push({t,f:falta()});while(hist.length>1&&hist[1].t<t-2*RETRASO)hist.shift();guarda('dl_hucha',JSON.stringify({t:Date.now(),nivel,total,usados,quien:[...quien.keys()],nv:[...NV]}))},vio=(g,ok)=>{const d=g.visto-RETRASO;return hist.some((x,i)=>(hist[i+1]?.t??1e15)>=d&&ok(x.f))},
+  recoge=async cs=>{for(const c of cs){usados.splice(usados.indexOf(c),1);total-=c.n}lleno=Math.min(1,total/meta);nota(700,0,.25,.09,'sine',330);bota=1;barra();fijo();await espera(.5)};
+  const nueva=()=>{total=0;usados=[];hist=[];ret=null;quien=new Map();meta=METAS[Math.min(nivel,METAS.length-1)];HMAX=meta<=200?50:100;apuro=0;lleno=0;$('invita').lastChild.textContent=`del 1 al ${HMAX}`;fijo();barra();anota()};
   const hay=()=>[...G.values()].some(g=>g.v===null&&!g.cae),pausa=async s=>{const f=performance.now()+s*1000;while(performance.now()<f&&!hay())await espera(.1)};
-  const echa=async(g,n,rapido)=>{moneda(n,g);nota(660,0,.08,.08);await espera(.62);total+=n;usados.push(n);lleno=Math.min(1,total/meta);bota=1;[880,1175].forEach((f,i)=>nota(f,i*.07,.14,.09));suelta(1.25,3.1,.2,8,3,['#ffcf1f','#ffe27a'],3);barra();if(falta()>=0)fijo();await espera(rapido?.25:.7)};
-  const revienta=async(g,n)=>{pinta('no',g.casa?'La pandilla se ha pasado':`${g.n} ha echado ${n}. ¡Os habéis pasado!`,'¡REVIENTA!');temblor=1.4;const s=await voz('h_revienta');nota(300,0,.7,.14,'sawtooth',60);suelta(1.25,1.8,.2,120,8,['#ffcf1f','#ffc21a','#ffe27a'],8);lleno=0;abre=2;if(!g.casa){g.cae=1;g.vy=0;g.k=1;g.giro=4}await espera(Math.max(2.4,s));abre=null;if(!g.casa&&G.get(g.id)===g)aFlota(g);if(++fallos>1&&nivel){nivel--;fallos=0}nueva()};
+  const echa=async(g,n,rapido)=>{moneda(n,g);nota(660,0,.08,.08);await espera(.62);total+=n;usados.push({n,p:!!g.casa});lleno=Math.min(1,total/meta);bota=1;[880,1175].forEach((f,i)=>nota(f,i*.07,.14,.09));suelta(1.25,3.1,.2,8,3,['#ffcf1f','#ffe27a'],3);barra();if(falta()>=0){fijo();anota()}await espera(rapido?.25:.7)};
+  const revienta=async(g,n)=>{pinta('no',`${g.n} ha echado ${n}. ¡Os habéis pasado!`,'¡REVIENTA!');temblor=1.4;const s=await voz('h_revienta');nota(300,0,.7,.14,'sawtooth',60);suelta(1.25,1.8,.2,120,8,['#ffcf1f','#ffc21a','#ffe27a'],8);lleno=0;abre=2;g.cae=1;g.vy=0;g.k=1;g.giro=4;await espera(Math.max(2.4,s));abre=null;if(G.get(g.id)===g)aFlota(g);if(++fallos>1&&nivel){nivel--;fallos=0}nueva()};
   const clavado=async g=>{pinta('fiesta',`¡${g.n} lo ha clavado!`,`¡${meta} JUSTAS!`);finF=performance.now()+9000;gesto=1;fuegos(8);for(const x of G.values())if(!x.casa&&!x.cae)x.feliz=1;[523,659,784,1047,1319].forEach((f,i)=>nota(f,i*.1,.25,.1));for(let i=0;i<4;i++)setTimeout(()=>suelta(1.25,3,.2,40,7,['#ffcf1f','#ffe27a','#ff8fc0'],8),i*700);
     const s=await voz('h_clavado');await espera(Math.max(4.2,s+.6));for(const[id]of quien){const x=G.get(id);if(x&&id!=g.id)asciende(x)}asciende(g);const nv=NV.get(g.id);pinta('rango',`${g.n}, ya eres ${rango(nv)} ★${nv}`,quien.size>1?`Suben de rango los ${quien.size} que habéis jugado`:nv<RANGOS.length?`Otra más y serás ${rango(nv+1)}`:'¡Leyenda de la hucha!');await espera(2.6);for(const x of G.values())x.feliz=0;nivel++;fallos=0;nueva();await espera(await voz('h_nueva')*.6)};
-  $('bordo').firstChild.textContent='YA DICHOS';$('tiempo').hidden=true;$('invita').firstChild.textContent='Escribe un número';nueva();gesto=1;await voz('h_hola');await pausa(3);
+  $('bordo').firstChild.textContent='YA DICHOS';$('tiempo').hidden=true;$('invita').firstChild.textContent='Escribe un número';let prev=null;try{prev=JSON.parse(guarda('dl_hucha'));if(Date.now()-prev.t>9e5)prev=null}catch{}
+  if(prev){nivel=prev.nivel;for(const[k,v]of prev.nv)NV.set(k,v)}nueva();if(prev&&prev.total<meta){total=prev.total;usados=prev.usados;for(const k of prev.quien)quien.set(k,1);hist=[];lleno=total/meta;fijo();barra();anota()}gesto=1;await voz('h_hola');await pausa(3);
   for(;;){ronda++;for(const g of[...G.values()])if(g.v=='flota'&&performance.now()-g.visto>FLOTA)fuera(g.id);
     const lista=[...G.values()].filter(g=>g.v===null&&!g.cae).sort((a,b)=>a.orden-b.orden),g=lista[0],calla=()=>performance.now()-habla0>4500;
-    if(g){ultReal=performance.now();const pr=lista.length>4,n=g.num;g.v='turno';quita(g);g.e=1.05;salta(g,HX,0,0,pr?.35:.5);sucio=true;await espera(pr?.4:.6);
+    if(g){const pr=lista.length>4,n=g.num;g.v='turno';quita(g);g.e=1.05;salta(g,HX,0,0,pr?.35:.5);sucio=true;await espera(pr?.4:.6);
       const mal=async(a,b,id)=>{pinta('anima',a,b);nota(300,0,.2,.08,'sawtooth',200);if(calla()&&id)voz(id);await espera(pr?1:2.2);aFlota(g);fijo()};
       if(n===null||n===undefined){await mal(`${g.n}: ${g.texto}`,`Escribe un número del 1 al ${HMAX}`,'h_texto');continue}
       if(n<1||n>HMAX){await mal(`${g.n}, el ${n} no vale`,`Tiene que ser del 1 al ${HMAX}`,'h_rango');continue}
-      if(usados.includes(n)){await mal(`${g.n}, el ${n} ya está dicho`,'¡Prueba con otro número!','h_repe');continue}
+      const igual=usados.find(x=>x.n===n);if(igual&&!igual.p){await mal(`${g.n}, el ${n} ya está dicho`,'¡Prueba con otro número!','h_repe');continue}
+      // los reales van primero: la pandilla retira la moneda repetida y, de la última a la primera, las que harían reventar
+      if(igual||n>falta()){const quita=igual?[igual]:[],de=usados.filter(x=>x.p&&x!==igual).reverse();let f=falta()+(igual?n:0);while(f<n&&de.length){const c=de.shift();quita.push(c);f+=c.n}
+        if(quita.length&&f>=n){pinta('anima',`${g.n} echa ${n}`,'La pandilla le deja sitio');await espera(.8);await recoge(quita)}}
+      else if(ret&&n===ret.f&&n<falta()&&g.visto-ret.t<RETRASO){for(const c of ret.cs)if(!usados.some(x=>x.n===c.n)){usados.push(c);total+=c.n}barra()}   // clavó lo que veía antes de que la pandilla recogiera
+      ret=null;
+      if(n>falta()&&vio(g,f=>f>=n)){const f=falta();await mal(`${g.n}, se te han adelantado con el ${n}`,`Ahora ${f==1?'falta':'faltan'} ${f}. ¡Otra vez!`);continue}
       quien.set(g.id,1);pinta('si',`${g.n} echa`,`+${n}`);await echa(g,n,pr);
       if(falta()<0){await revienta(g,n);continue}if(!falta()){await clavado(g);if(G.get(g.id)===g){g.v='turno';aFlota(g)}continue}aFlota(g);
       if(falta()<=HMAX&&!apuro){apuro=1;if(calla())voz('h_poco')}continue}
-    // nadie en la cola: primero se deja sitio al público y después anima la pandilla
-    const solo=performance.now()-ultReal,q=performance.now();
-    if(q-ultPandi>(solo>25000?6500:14000)){ultPandi=q;const tope=Math.floor(meta*(solo>25000?.72:.5)),libre=[];for(let i=2;i<=Math.min(HMAX,Math.ceil(meta/6));i++)if(!usados.includes(i)&&total+i<=tope)libre.push(i);const p=PANDI[vi++%3];
-      if(libre.length){const n=libre[Math.floor(Math.random()*libre.length)];p.v='demo';salta(p,HX,0,0,.7);await espera(.75);pinta('anima',`${p.n}, de la pandilla, echa`,`+${n}`);if(calla()&&vi%3==1)voz(['h_anima0','h_anima2','h_anima1'][nPandi++%3]);await echa(p,n);aCasa(p);continue}
-      if(solo>58000){const n=falta()+3;p.v='demo';salta(p,HX,0,0,.7);await espera(.75);await echa(p,Math.min(HMAX,n));if(falta()<0)await revienta(p,n);aCasa(p);ultReal=performance.now()-25500;continue}
-      gesto=1;fijo();if(calla())voz(['h_poco','h_anima0','h_anima1','h_anima2'][nPandi++%4])}
+    // nadie en la cola: si el chat lleva un rato callado, anima la pandilla; si no, solo Lolo
+    const q=performance.now(),solo=q-ultHab>CALLA;
+    if(q-ultPandi>(solo?9000:15000)){ultPandi=q;const libre=[],p=PANDI[vi%3];if(solo)for(let i=2;i<=Math.min(HMAX,Math.ceil(meta/7));i++)if(!usados.some(x=>x.n===i)&&total+i<=meta*.5&&falta()-i>=HMAX)libre.push(i);
+      if(libre.length){vi++;const n=libre[Math.floor(Math.random()*libre.length)];p.v='demo';salta(p,HX,0,0,.7);await espera(.75);if(hay()){aCasa(p);continue}pinta('anima',`${p.n}, de la pandilla, echa`,`+${n}`);if(calla()&&vi%3==1)voz(['h_anima0','h_anima2','h_anima1'][nPandi++%3]);await echa(p,n);aCasa(p);tope=0;continue}
+      const cs=usados.filter(x=>x.p);if(solo&&cs.length&&++tope>4){tope=0;const f=falta();pinta('anima','La pandilla recoge sus monedas','¿Quién empieza?');await recoge(cs);anota();ret={t:performance.now(),f,cs};await pausa(2.5);fijo();continue}
+      gesto=1;fijo();if(calla())voz([falta()<=HMAX?'h_poco':'h_anima0','h_anima1','h_anima0'][nPandi++%3])}
     await pausa(.5)}}
 let sube=0,baja=0,vk=0,bote=0;
 // ---- Dibujo
@@ -388,7 +400,7 @@ async function empieza(real){
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}   // en iPhone, que suene aunque esté en silencio
   if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();an=ac.createAnalyser();an.fftSize=256;an.connect(ac.destination)}ac.resume();filtro=$('filtro').checked;modo=document.querySelector('[name=modo]:checked').value;decorado();document.body.dataset.modo=modo;
   try{let con;if(OBS);else if(real&&PANEL)await panel('conecta');else if(real){const l=$('enlace').value.trim(),k=$('clave').value.trim();con=await conecta(l,k);try{localStorage.dl_enlace=l;localStorage.dl_clave=k}catch{}}
-    const datos=await(await fetch(modo=='dato'?'datos.json':modo=='hucha'?'hucha.json?v=11':'cohete.json?v=11')).json().catch(()=>{throw new Error('No se ha podido cargar el directo. Recarga la página.')});await document.fonts.load('44px Lilita');
+    const datos=await(await fetch(modo=='dato'?'datos.json':modo=='hucha'?'hucha.json?v=12':'cohete.json?v=12')).json().catch(()=>{throw new Error('No se ha podido cargar el directo. Recarga la página.')});await document.fonts.load('44px Lilita');
     if(real)for(const i of['f','ensayo','feed'])$(i).hidden=true;
     $('inicio').hidden=true;$('juego').hidden=false;sacaPandi();pintaE();invita();setInterval(base,230);
     const luz=()=>navigator.wakeLock?.request('screen').catch(()=>{});luz();document.addEventListener('visibilitychange',()=>{if(!document.hidden){luz();ac.resume()}});

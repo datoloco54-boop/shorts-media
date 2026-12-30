@@ -36,7 +36,7 @@ button{font:17px Lilita,system-ui,sans-serif;min-height:46px;border:0;border-rad
 #inicio{position:absolute;inset:0;display:grid;align-content:end;justify-items:center;gap:2.6cqw;padding:0 7cqw 7cqw;text-align:center;background:linear-gradient(#0b1d4b55,#0b1d4be6 65%)}
 #inicio h1{margin:0;font-weight:400;font-size:13cqw;line-height:1.02;text-shadow:0 .8cqw 0 #1c1446}
 #inicio p{margin:0;font:500 max(15px,4.2cqw)/1.35 system-ui,sans-serif;max-width:32em}
-#real input{flex:none}#real{flex-direction:column;width:100%}#real button{font-size:18px!important}#estado{top:52cqw;text-align:center;font:600 13px system-ui;text-shadow:0 1px 3px #0b1d4b}#aviso{color:#ffe27a}
+#real input{flex:none}#real.panel input{display:none}#real{flex-direction:column;width:100%}#real button{font-size:18px!important}#estado{top:52cqw;text-align:center;font:600 13px system-ui;text-shadow:0 1px 3px #0b1d4b}#aviso{color:#ffe27a}
 #inicio button{font-size:max(19px,5.4cqw);padding:10px 30px}
 .globo{position:absolute;left:0;top:0;max-width:44cqw;width:max-content;background:#fff;color:#1c1446;font:700 max(12px,3.7cqw)/1.2 system-ui,sans-serif;padding:1.5cqw 2.6cqw;border-radius:3cqw;box-shadow:0 .6cqw 0 #1c144655;text-align:center;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;will-change:transform}
 #frase{overflow-wrap:anywhere}#ensayo button{min-height:44px;padding:0 10px;font:600 13px system-ui,sans-serif;background:none;color:#fff;text-decoration:underline}#panel.anima{background:#ffcf1f}#panel.cambia{background:#7c3fe0;color:#fff}
@@ -68,7 +68,7 @@ fieldset b{display:block;font:20px Lilita,sans-serif}fieldset :checked+span{back
 <label><input type="radio" name="modo" value="dato"><span><b>¿Dato o mentira?</b>Votan 1 o 2 y quien falla cae al agua</span></label></fieldset>
 <label id="lf"><input type="checkbox" id="filtro" checked>No mostrar insultos graves ni enlaces</label>
 <button id="ir">Empezar el ensayo</button>
-<form id="real" hidden><p>O conéctalo a tu directo de YouTube, ya en marcha:</p>
+<form id="real" hidden><p id="pide">O conéctalo a tu directo de YouTube, ya en marcha:</p>
 <input id="enlace" autocomplete="off" placeholder="Enlace del directo" aria-label="Enlace del directo de YouTube">
 <input id="clave" type="password" autocomplete="off" placeholder="Clave de YouTube" aria-label="Clave de la API de YouTube">
 <button id="irreal">Empezar con el chat real</button></form><p id="aviso" role="alert"></p></div>

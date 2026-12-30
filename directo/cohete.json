@@ -1,0 +1,43 @@
+{
+ "sube": [
+  "¡Adelante, sube!",
+  "Me has convencido. ¡Dentro!",
+  "Venga, sube, pero no toques nada.",
+  "¡Buena respuesta! ¡Arriba!",
+  "Pasa, pasa. ¡A bordo!"
+ ],
+ "agua": [
+  "Uy, no. ¡Al agua!",
+  "Casi, pero no.",
+  "Buen intento. ¡Al agua!",
+  "Lo he pensado bien, y no.",
+  "Hoy te toca nadar."
+ ],
+ "extra": {
+  "c_hola": "¡Hola! Soy Lolo y este es mi cohete. Escribe lo que quieras en el chat, y yo decido si subes.",
+  "c_llama": "¿Y tú, por qué quieres subir a mi cohete? Escríbelo en el chat.",
+  "c_lleno": "¡Cohete lleno! Tres, dos, uno, ¡despegue!"
+ },
+ "cosas": {
+  "maleta": "una maleta",
+  "pizza": "una pizza",
+  "balon": "un balón",
+  "corazon": "un corazón",
+  "croqueta": "una croqueta",
+  "cactus": "un cactus",
+  "movil": "un móvil",
+  "regalo": "un regalo",
+  "marciano": "un marciano",
+  "gato": "un gato",
+  "pirata": "un pirata",
+  "rey": "de la realeza",
+  "astronauta": "astronauta",
+  "gallina": "una gallina",
+  "bruja": "una bruja",
+  "chef": "un chef",
+  "robot": "un robot",
+  "payaso": "un payaso",
+  "piloto": "piloto",
+  "fantasma": "un fantasma"
+ }
+}

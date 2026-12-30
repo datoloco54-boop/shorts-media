@@ -10,6 +10,9 @@
   "h_anima1": "No vale repetir número, así que elige bien.",
   "h_anima2": "La pandilla ha empezado. ¿Quién la termina?",
   "h_nueva": "¡Vamos con otra hucha! Vuelta a empezar.",
-  "h_texto": "Eso está muy bien, pero yo quiero un número."
+  "h_texto": "Eso está muy bien, pero yo quiero un número.",
+  "h_otra": "¡Muy bien! ¿Te atreves con otro número?",
+  "h_reto": "¡Atención, reto! Tienes un minuto.",
+  "h_sube": "¡Toma ya! Subes de rango."
  }
 }

@@ -206,14 +206,27 @@ async function escuchaPanel(recibe=m=>comentario({id:'yt:'+m.id,nombre:m.nombre,
       if(j.fin)return avisa('El directo ha terminado');await espera(j.espera)}
     catch(e){if(e.fin)return avisa(e.message);if(++falla>2)avisa('Reconectando con el chat');await espera(Math.min(60,3*2**falla))}}}
 // ---- Directo desde el ordenador (OBS). La primera vez, el panel del iPhone pasa a OBS el permiso de YouTube; desde entonces la
-// página busca sola el directo en marcha y lee su chat, sin el iPhone. El permiso se guarda solo en el navegador de OBS y viaja
-// cifrado con el código de diez cifras, que cambia cada vez que se abre la página y no se envía a ningún sitio.
+// página busca sola el directo en marcha y lee su chat, sin el iPhone. El permiso se guarda solo en el navegador de OBS.
+// Los datos van en la propia petición de conexión de PeerJS (metadata), así que llegan aunque la conexión directa no se pueda hacer.
+// Cada envío usa claves de un solo uso (ECDH) y el código de diez cifras demuestra a cada uno quién es el otro: el servidor no puede leerlo.
 const OBS=new URLSearchParams(location.search).has('obs'),guarda=(k,v)=>{try{if(v!==undefined)localStorage[k]=v;return localStorage[k]||''}catch{return ''}};
-const peerjs=()=>new Promise((ok,no)=>{if(self.Peer)return ok();const e=document.createElement('script');e.src='lib/peerjs.min.js';e.onload=ok;e.onerror=()=>no(new Error('No se ha podido cargar la conexión.'));document.head.append(e)});
 const LOCAL=location.hostname=='localhost'||location.hostname=='127.0.0.1',RED=LOCAL&&self.PRUEBA_RED||{},YT=LOCAL&&self.PRUEBA_YT||'',YTAPI=YT?YT+'/':'https://www.googleapis.com/youtube/v3/',YTTOK=YT?YT+'/token':'https://oauth2.googleapis.com/token';
-async function claves(cod){   // del código salen el nombre para encontrarse y la clave de cifrado; el nombre no permite deducir el código
-  const b=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode('dato-loco-directo'),iterations:600000},await crypto.subtle.importKey('raw',new TextEncoder().encode(cod),'PBKDF2',false,['deriveBits']),384));
-  return{id:'dl'+[...b.slice(0,16)].map(x=>x.toString(16).padStart(2,'0')).join(''),k:await crypto.subtle.importKey('raw',b.slice(16),'AES-GCM',false,['encrypt','decrypt'])}}
+const txt=x=>new TextEncoder().encode(x),b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),de64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt()),azar=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>x.toString(16).padStart(2,'0')).join('');
+const peerjs=()=>new Promise((ok,no)=>{if(self.Peer)return ok();const e=document.createElement('script');e.src='lib/peerjs.min.js';e.onload=ok;e.onerror=()=>no(new Error('No se ha podido cargar la conexión. Comprueba internet.'));document.head.append(e)});
+async function claves(cod){   // del código salen el nombre para encontrarse y el secreto común; cuesta deducirlo a propósito
+  const b=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:txt('dato-loco-directo-2'),iterations:600000},await crypto.subtle.importKey('raw',txt(cod),'PBKDF2',false,['deriveBits']),384));
+  return{id:'dl'+[...b.slice(0,16)].map(x=>x.toString(16).padStart(2,'0')).join(''),s:b.slice(16)}}
+const par=()=>crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},false,['deriveBits']),publica=async p=>b64(await crypto.subtle.exportKey('raw',p.publicKey));
+async function sesion(p,otra,s,a,b){   // clave común de este envío y firma con la que OBS demuestra que tiene el código
+  const z=await crypto.subtle.deriveBits({name:'ECDH',public:await crypto.subtle.importKey('raw',de64(otra),{name:'ECDH',namedCurve:'P-256'},false,[])},p.privateKey,256),h=await crypto.subtle.importKey('raw',z,'HKDF',false,['deriveBits']);
+  const m=new Uint8Array(await crypto.subtle.deriveBits({name:'HKDF',hash:'SHA-256',salt:s,info:txt(a+'|'+b)},h,512));
+  return{k:await crypto.subtle.importKey('raw',m.slice(0,32),'AES-GCM',false,['encrypt','decrypt']),firma:b64(m.slice(32))}}
+function buzon(id,token,recibe,cambia){   // se vuelve a conectar solo
+  let p,fin=false,t;const otra=()=>{if(fin)return;clearTimeout(t);t=setTimeout(abre,4000)},abre=()=>{const q=p=new Peer(id,{...RED,token});
+    q.on('open',()=>cambia('bien'));q.on('connection',c=>{if(!fin&&c.metadata)recibe(c.metadata,c.peer);setTimeout(()=>c.close(),10000)});
+    q.on('disconnected',()=>{if(fin||q.destroyed)return;cambia('sin red');q.destroy();otra()});
+    q.on('error',e=>{if(fin)return;if(e.type=='unavailable-id')cambia('ocupado');else if(e.type=='peer-unavailable')cambia('nadie');else if(e.type!='webrtc'){cambia(e.type=='browser-incompatible'?'viejo':'sin red');q.destroy();otra()}})};abre();
+  return{manda:(dst,metadata)=>{if(!p.open)return;const c=p.connect(dst,{metadata});c?.on('error',()=>{});setTimeout(()=>c?.close(),10000)},cierra:()=>{fin=true;clearTimeout(t);p.destroy()}}}
 const LEE=6,TOPE=7000;  // segundos entre lecturas y unidades de YouTube al día (de 10.000; el resto queda para subir vídeos): unas 2 h 20 min
 function gasta(n){const hoy=new Date(Date.now()-8*36e5).toISOString().slice(0,10),[d,u]=guarda('dl_cupo').split(' '),t=(d==hoy?+u:0)+n;if(t>TOPE)throw Object.assign(new Error(),{motivo:'quota'});guarda('dl_cupo',hoy+' '+t)}
 let tok='',tokFin=0;
@@ -240,33 +253,36 @@ async function solo(p){   // busca el directo, lee su chat y, cuando acaba, espe
     if(/liveChatEnded|liveChatNotFound|liveChatDisabled/.test(m)){vistos.add(chat);chat='';if(/Disabled/.test(m))estado('El directo tiene el chat desactivado');await espera(LEE);continue}
     if(/liveStreamingNotEnabled/.test(m))estado('El canal no tiene activados los directos');else if(++falla>2)estado('Reconectando con el chat');
     await espera(Math.min(60,3*2**falla))}}
-async function empareja(){   // OBS recibe el permiso
-  await peerjs();const cod=[...crypto.getRandomValues(new Uint32Array(10))].map(x=>x%10).join(''),{id,k}=await claves(cod),c=$('codigo');
-  c.hidden=false;c.textContent=`Código para el iPhone: ${cod.slice(0,3)} ${cod.slice(3,6)} ${cod.slice(6,8)} ${cod.slice(8)}`;
-  return new Promise(ok=>{let listo=false;const abre=()=>{const p=new Peer(id,RED);
-    p.on('disconnected',()=>setTimeout(()=>!p.destroyed&&!listo&&p.reconnect(),3000));
-    p.on('error',e=>{if(!listo&&/unavailable-id|network|server-error/.test(e.type)){p.destroy();setTimeout(abre,4000)}});
-    p.on('connection',x=>x.on('data',async d=>{if(listo)return;let v;
-      try{v=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(d.iv)},k,new Uint8Array(d.d))))}catch{return x.send('mal')}
-      if(!v.i||!v.s||!v.r||listo)return x.send('mal');listo=true;const t=JSON.stringify({i:v.i,s:v.s,r:v.r});guarda('dl_permiso',t);x.send(guarda('dl_permiso')==t?'ok':'temporal');
-      c.textContent='Chat conectado';setTimeout(()=>{c.hidden=true;p.destroy()},4000);ok(solo(v))}))};abre()})}
+async function empareja(){   // OBS recibe el permiso. El código dura un día y no cambia al recargar
+  await peerjs();  const c=$('codigo');c.hidden=false;c.textContent='Preparando el código…';
+  for(;;){let[cod,token,dia]=guarda('dl_codigo').split(' ');
+    if(!/^\d{10}$/.test(cod)||!token||Date.now()-dia>864e5){cod=[...crypto.getRandomValues(new Uint32Array(10))].map(x=>x%10).join('');token=azar(16);guarda('dl_codigo',`${cod} ${token} ${Date.now()}`)}
+    const{id,s}=await claves(cod),yo=await par(),b=await publica(yo),ver=`Código para el iPhone: ${cod.slice(0,3)} ${cod.slice(3,6)} ${cod.slice(6,8)} ${cod.slice(8)}`;
+    const v=await new Promise(ok=>{const z=buzon(id,token,async(d,de)=>{try{
+          const x=await sesion(yo,d.p,s,d.p,b);if(d.t=='hola')return z.manda(de,{t:'aqui',p:b,f:x.firma});
+          const v=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:de64(d.iv)},x.k,de64(d.d))));if(!v.i||!v.s||!v.r)return;
+          const t=JSON.stringify({i:v.i,s:v.s,r:v.r});guarda('dl_permiso',t);z.manda(de,{t:guarda('dl_permiso')==t?'ok':'temporal'});setTimeout(()=>z.cierra(),20000);ok(v)}catch{}},
+        q=>{if(q=='bien')c.textContent=ver;else if(q=='sin red')c.textContent='Sin conexión para el código. Reintentando…';else if(q=='viejo')c.textContent='Este OBS no permite conectar el iPhone';else if(q=='ocupado'){z.cierra();ok(null)}})});
+    guarda('dl_codigo','');if(!v)continue;   // si otro usa ese código, se cambia
+    c.textContent='Chat conectado';setTimeout(()=>c.hidden=true,4000);return solo(v)}}
 async function ordenador(){let p;try{p=JSON.parse(guarda('dl_permiso'))}catch{}return p?.r?solo(p):empareja()}
-async function iphone(cod){   // el iPhone manda el permiso, una sola vez
-  const v=await panel('permiso');await peerjs();const{id,k}=await claves(cod),iv=crypto.getRandomValues(new Uint8Array(12));
-  const d=[...new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(v))))];
-  $('paso').textContent='Buscando el ordenador…';
-  const r=await new Promise((ok,no)=>{const p=new Peer(undefined,RED),fin=(f,x)=>{clearTimeout(t);setTimeout(()=>p.destroy(),500);f(x)},t=setTimeout(()=>fin(no,new Error('No se ha encontrado OBS. Comprueba que el juego está abierto y que el código es el que sale ahora.')),30000);
-    p.on('open',()=>{const c=p.connect(id,{reliable:true});c.on('open',()=>c.send({iv:[...iv],d}));c.on('data',x=>fin(ok,x))});
-    p.on('error',e=>fin(no,new Error(e.type=='peer-unavailable'?'Ese código no corresponde a ningún OBS abierto. Mira el que sale ahora en el juego.':'No se ha podido conectar. Comprueba internet y prueba otra vez.')))});
-  if(r=='mal')throw new Error('OBS no ha aceptado el código. Mira el que sale ahora en el juego.');
-  $('pc').hidden=true;$('paso').textContent=r=='ok'?'Listo. OBS ya lee el chat solo. Puedes cerrar el panel y no lo necesitas en los próximos directos.':'Conectado, pero OBS no ha podido guardar el permiso y lo pedirá otra vez al cerrarse.'}
+let busca=0;
+async function iphone(cod){   // el iPhone manda el permiso, una sola vez; sigue probando hasta que OBS contesta o se escribe otro código
+  const yo=++busca,di=t=>{if(yo==busca)$('paso').textContent=t};di('Conectando…');await peerjs();
+  const v=await panel('permiso'),{id,s}=await claves(cod),mio=await par(),a=await publica(mio);if(yo!=busca)return;let carta=null,nadie=0,red='',ultimo='';
+  await new Promise(ok=>{const z=buzon('dl'+azar(16),azar(16),async(d,de)=>{if(de!=id||yo!=busca)return;
+        if(d.t=='aqui'){if(ultimo==d.p)return;let x;try{x=await sesion(mio,d.p,s,a,d.p)}catch{return}if(x.firma!=d.f)return;ultimo=d.p;const iv=crypto.getRandomValues(new Uint8Array(12));
+          carta={t:'permiso',p:a,iv:b64(iv),d:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},x.k,txt(JSON.stringify(v))))};di('OBS encontrado. Enviando el permiso…');z.manda(id,carta)}
+        else if(carta&&(d.t=='ok'||d.t=='temporal')){acaba();$('pc').hidden=true;$('inicio').classList.add('pasando');di(d.t=='ok'?'Listo. OBS ya lee el chat solo. Puedes cerrar el panel y no lo necesitas en los próximos directos.':'Conectado, pero OBS no ha podido guardar el permiso y lo pedirá otra vez al cerrarse.')}},
+      q=>{red=q=='sin red'?q:'';if(q=='bien')toca();if(q=='nadie'&&++nadie>1){carta=null;ultimo='';di('OBS no contesta con ese código. Compara los diez números con los que salen ahora en el juego. Sigo buscando…')}if(red)di('El iPhone no llega a internet para buscar OBS. Si usas una VPN, quítala. Sigo probando…')});
+    const toca=()=>{if(yo!=busca)return acaba();if(red)return;if(!nadie&&!carta)di('Buscando OBS…');z.manda(id,carta||{t:'hola',p:a})},cada=setInterval(toca,4000),acaba=()=>{clearInterval(cada);z.cierra();ok()}})}
 // Dentro de Claude no se puede llamar a YouTube: ahí solo aparece el ensayo
 if(PANEL){$('real').hidden=false;$('real').classList.add('panel');$('enlace').required=$('clave').required=false;$('pc').hidden=false;$('pide').textContent='Con tu directo de YouTube ya en marcha:';$('irreal').textContent='Emitir desde este iPhone'}
 else fetch(API+'/videos').then(()=>{$('real').hidden=false},()=>{});
 try{$('enlace').value=localStorage.dl_enlace||'';$('clave').value=localStorage.dl_clave||''}catch{}
 $('f').onsubmit=e=>{e.preventDefault();const v=$('txt').value.trim();if(v)comentario({id:'yo',nombre:'Tú',texto:v});$('txt').value=''};
 $('pc').onsubmit=async e=>{e.preventDefault();const c=$('cod').value.replace(/\D/g,'');$('aviso').textContent='';if(c.length!=10){$('aviso').textContent='El código tiene diez números. Sale en el juego abierto en OBS.';return}
-  $('irpc').disabled=true;try{await ($("inicio").classList.add("pasando"),iphone(c))}catch(x){$('inicio').classList.remove('pasando');$('paso').textContent='';$('aviso').textContent=x.message}$('irpc').disabled=false};
+  iphone(c).catch(x=>{busca++;$('paso').textContent='';$('aviso').textContent=x.message})};
 async function empieza(real){
   $('ir').disabled=$('irreal').disabled=true;$('aviso').textContent='';
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}   // en iPhone, que suene aunque esté en silencio

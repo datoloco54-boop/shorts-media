@@ -236,21 +236,21 @@ async function llave(p){if(tok&&Date.now()<tokFin)return tok;
 async function yt(p,ruta,q,n){const t=await llave(p);gasta(n);const r=await fetch(YTAPI+ruta+'?'+new URLSearchParams(q),{headers:{Authorization:'Bearer '+t}}),j=await r.json();
   if(r.status==401)tok='';if(!r.ok)throw Object.assign(new Error(),{motivo:j.error?.errors?.[0]?.reason||''});return j}
 async function solo(p){   // busca el directo, lee su chat y, cuando acaba, espera al siguiente
-  const desde=Date.now();let chat='',pag='',falla=0,busca=0,vistos=new Set();
+  const desde=Date.now();let chat='',pag='',falla=0,busca=0,vistos=new Map(),emite=null;const deja=()=>{vistos.set(chat,Date.now());chat=''};
   for(;;)try{
-    if(!chat){const j=await yt(p,'liveBroadcasts',{part:'snippet',broadcastStatus:'active',broadcastType:'all',maxResults:5},1);
-      chat=j.items?.map(b=>b.snippet.liveChatId).find(c=>c&&!vistos.has(c))||'';falla=0;pag='';
-      if(!chat){estado('');await espera(busca++<120?10:60);continue}
+    if(!chat){const j=await yt(p,'liveBroadcasts',{part:'snippet,status',...(busca%2?{mine:true}:{broadcastStatus:'active',broadcastType:'all'}),maxResults:busca%2?25:5},1);
+      chat=j.items?.filter(b=>!(busca%2)||/^(live|liveStarting|testing)$/.test(b.status?.lifeCycleStatus)).map(b=>b.snippet.liveChatId).find(c=>c&&Date.now()-(vistos.get(c)||0)>6e4)||'';falla=0;pag='';
+      if(!chat){try{self.obsstudio?.getStatus?.(x=>emite=x?.streaming)}catch{}estado(emite&&busca>5?'Buscando el chat de tu directo':'');await espera(busca++<120?10:60);continue}
       estado('Chat conectado');setTimeout(()=>{if($('estado').textContent=='Chat conectado')estado('')},4000);busca=0}
     const j=await yt(p,'liveChat/messages',{part:'snippet,authorDetails',liveChatId:chat,maxResults:200,...(pag&&{pageToken:pag})},5);
     if(falla>2)estado('');pag=j.nextPageToken||'';falla=0;
     for(const m of j.items||[])if(m.snippet.displayMessage&&Date.parse(m.snippet.publishedAt)>=desde-5000)comentario({id:'yt:'+m.authorDetails.channelId,nombre:m.authorDetails.displayName.replace(/^@/,''),texto:m.snippet.displayMessage});
-    if(j.offlineAt){vistos.add(chat);chat=''}
+    if(j.offlineAt)deja()
     await espera(Math.max(LEE,(j.pollingIntervalMillis||0)/1000))}
   catch(e){const m=e.motivo||'';
     if(m=='permiso'){guarda('dl_permiso','');tok='';estado('');return empareja()}
     if(/quota/i.test(m)){estado('El chat vuelve mañana');await espera(900);if(guarda('dl_cupo').startsWith(new Date(Date.now()-8*36e5).toISOString().slice(0,10)))continue;estado('');continue}
-    if(/liveChatEnded|liveChatNotFound|liveChatDisabled/.test(m)){vistos.add(chat);chat='';if(/Disabled/.test(m))estado('El directo tiene el chat desactivado');await espera(LEE);continue}
+    if(/liveChatEnded|liveChatNotFound|liveChatDisabled/.test(m)){deja();if(/Disabled/.test(m))estado('El directo tiene el chat desactivado');await espera(LEE);continue}
     if(/liveStreamingNotEnabled/.test(m))estado('El canal no tiene activados los directos');else if(++falla>2)estado('Reconectando con el chat');
     await espera(Math.min(60,3*2**falla))}}
 async function empareja(){   // OBS recibe el permiso. El código dura un día y no cambia al recargar

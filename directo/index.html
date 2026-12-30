@@ -39,7 +39,8 @@ button{font:17px Lilita,system-ui,sans-serif;min-height:46px;border:0;border-rad
 #real input{flex:none}#real.panel input{display:none}#real{flex-direction:column;width:100%}#real button{font-size:18px!important}#estado{top:52cqw;text-align:center;font:600 13px system-ui;text-shadow:0 1px 3px #0b1d4b}#aviso{color:#ffe27a}
 #inicio button{font-size:max(19px,5.4cqw);padding:10px 30px}
 .globo{position:absolute;left:0;top:0;max-width:44cqw;width:max-content;background:#fff;color:#1c1446;font:700 max(12px,3.7cqw)/1.2 system-ui,sans-serif;padding:1.5cqw 2.6cqw;border-radius:3cqw;box-shadow:0 .6cqw 0 #1c144655;text-align:center;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;will-change:transform}
-#frase{overflow-wrap:anywhere}#ensayo button{min-height:44px;padding:0 10px;font:600 13px system-ui,sans-serif;background:none;color:#fff;text-decoration:underline}#panel.anima{background:#ffcf1f}#panel.cambia{background:#7c3fe0;color:#fff}
+#frase{overflow-wrap:anywhere}#ensayo button{min-height:44px;padding:0 10px;font:600 13px system-ui,sans-serif;background:none;color:#fff;text-decoration:underline}#pc{flex-direction:column;width:100%}#pc input{flex:none;text-align:center}#pc button{font-size:18px}#inicio.pasando>:not(#paso,#aviso,h1){display:none}#paso{font-size:20px}#paso:empty{display:none}
+#codigo{position:absolute;left:4cqw;right:4cqw;bottom:6cqw;text-align:center;font-size:5.4cqw;background:#1c1446;border-radius:4cqw;padding:2cqw}#panel.anima{background:#ffcf1f}#panel.cambia{background:#7c3fe0;color:#fff}
 #bordo{right:3cqw;width:35cqw;background:#ff3b4e;font-size:6cqw;display:none}
 [data-modo=cohete] #bordo{display:block}[data-modo=cohete] :is(#v0,#v1){display:none}
 fieldset{border:0;margin:0;padding:0;display:grid;gap:8px;width:100%}
@@ -57,7 +58,7 @@ fieldset b{display:block;font:20px Lilita,sans-serif}fieldset :checked+span{back
 <div id="rachas" class="capa"></div>
 <div id="panel" class="capa" aria-live="polite"><div id="sobre"></div><div id="frase"></div><div id="tiempo"><i></i></div></div>
 <div id="v1" class="voto">1 · DATO<small>0 votos</small></div><div id="v0" class="voto">2 · MENTIRA<small>0 votos</small></div>
-<div id="estado" class="capa" hidden></div><div id="bordo" class="voto">A BORDO<small>0 de 8</small></div><div id="marca">@datoloco54</div>
+<div id="codigo" hidden></div><div id="estado" class="capa" hidden></div><div id="bordo" class="voto">A BORDO<small>0 de 8</small></div><div id="marca">@datoloco54</div>
 <div id="abajo" class="capa"><div id="feed"></div>
 <form id="f"><input id="txt" autocomplete="off" maxlength="200" placeholder="Escribe lo que quieras" aria-label="Escribe como un espectador"><button>Enviar</button></form>
 <p id="ensayo">Ensayo: el público es inventado, menos tú <button type="button" id="callar">Probar sin comentarios</button></p></div>
@@ -71,7 +72,9 @@ fieldset b{display:block;font:20px Lilita,sans-serif}fieldset :checked+span{back
 <form id="real" hidden><p id="pide">O conéctalo a tu directo de YouTube, ya en marcha:</p>
 <input id="enlace" autocomplete="off" placeholder="Enlace del directo" aria-label="Enlace del directo de YouTube">
 <input id="clave" type="password" autocomplete="off" placeholder="Clave de YouTube" aria-label="Clave de la API de YouTube">
-<button id="irreal">Empezar con el chat real</button></form><p id="aviso" role="alert"></p></div>
+<button id="irreal">Empezar con el chat real</button></form>
+<form id="pc" hidden><p>O emite desde el ordenador y deja que este iPhone le pase el chat:</p><input id="cod" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="Código que sale en OBS" aria-label="Código que sale en OBS"><button id="irpc">Pasar el chat al ordenador</button></form>
+<p id="paso" role="status"></p><p id="aviso" role="alert"></p></div>
 </main>
 <script type="module" src="juego.js"></script>
 </body></html>

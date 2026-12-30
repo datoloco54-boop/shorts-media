@@ -44,6 +44,7 @@ button{font:17px Lilita,system-ui,sans-serif;min-height:46px;border:0;border-rad
 #panel.fiesta{background:linear-gradient(100deg,#ff3d8b,#a35bff);color:#fff}#estado{top:55cqw!important}
 #invita{position:absolute;left:4cqw;top:113cqw;width:49cqw;text-align:center;background:#ffcf1f;color:#1c1446;border-radius:4cqw;padding:1.8cqw 2cqw;box-shadow:0 1cqw 0 #1c1446;line-height:1.05;animation:late 1.84s ease-in-out infinite}#invita small{display:block;font-size:4.2cqw}#invita b{display:block;font-weight:400;font-size:7.4cqw}#invita.sale b{animation:sale .45s cubic-bezier(.2,1.6,.5,1)}
 @keyframes late{50%{transform:scale(1.045) rotate(-1deg)}}@keyframes sale{from{transform:scale(.6)}}[data-modo=dato] :is(#invita,#energia){display:none}@media(prefers-reduced-motion:reduce){#invita{animation:none}}#codigo{position:absolute;left:4cqw;right:4cqw;bottom:6cqw;text-align:center;font-size:5.4cqw;background:#1c1446;border-radius:4cqw;padding:2cqw}#panel.anima{background:#ffcf1f}#panel.cambia{background:#7c3fe0;color:#fff}
+#reto{position:absolute;left:4cqw;top:132cqw;width:68cqw;background:#fff;color:#1c1446;border-radius:4cqw;padding:2cqw 3cqw 2.4cqw;box-shadow:0 1cqw 0 #1c1446;line-height:1.1;overflow-wrap:anywhere}#reto[hidden]{display:none}#reto>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}[data-modo=hucha] #top{margin-top:4cqw}[data-modo=hucha] #top>:nth-child(n+3){display:none}#reto.es{background:#6a2be0;color:#fff}#reto small{display:block;font-size:4cqw}#reto b{display:block;font-weight:400;font-size:5.8cqw;margin:.4cqw 0 1.2cqw}#reto i{display:block;height:1.6cqw;border-radius:1cqw;background:#0003;overflow:hidden}#reto u{display:block;height:100%;background:#ffcf1f;transform-origin:left}#reto.es i{background:#fff4}
 #bordo{right:3cqw;width:39cqw;background:#ff3b4e;font-size:5.6cqw;display:none}
 :is([data-modo=cohete],[data-modo=hucha]) #bordo{display:block}:is([data-modo=cohete],[data-modo=hucha]) :is(#v0,#v1){display:none}[data-modo=hucha] #feed{display:none}[data-modo=hucha] #frase{font-size:11cqw!important}[data-modo=hucha] :is(.anima,.rango)>#frase{font-size:7cqw!important}
 fieldset{border:0;margin:0;padding:0;display:grid;gap:8px;width:100%}
@@ -61,7 +62,7 @@ fieldset b{display:block;font:20px Lilita,sans-serif}fieldset :checked+span{back
 <div id="rachas" class="capa"></div>
 <div id="panel" class="capa" aria-live="polite"><div id="sobre"></div><div id="frase"></div><div id="tiempo"><i></i></div></div>
 <div id="v1" class="voto">1 · DATO<small>0 votos</small></div><div id="v0" class="voto">2 · MENTIRA<small>0 votos</small></div>
-<div id="codigo" hidden></div><div id="resumen" hidden></div><div id="estado" class="capa" hidden></div><div id="bordo" class="voto">SALE EN 1:30<small>A bordo: 0 de 8</small></div><div id="marca">@datoloco54</div><div id="energia" class="capa"><i></i><span></span></div><div id="top" class="capa" hidden></div><div id="invita"><small>Escribe en el chat y sales</small><b></b></div>
+<div id="codigo" hidden></div><div id="resumen" hidden></div><div id="estado" class="capa" hidden></div><div id="bordo" class="voto">SALE EN 1:30<small>A bordo: 0 de 8</small></div><div id="marca">@datoloco54</div><div id="energia" class="capa"><i></i><span></span></div><div id="top" class="capa" hidden></div><div id="reto" hidden><small></small><b></b><i><u></u></i></div><div id="invita"><small>Escribe en el chat y sales</small><b></b></div>
 <div id="abajo" class="capa"><div id="feed"></div>
 <form id="f"><input id="txt" autocomplete="off" maxlength="200" placeholder="Escribe lo que quieras" aria-label="Escribe como un espectador"><button>Enviar</button></form>
 <p id="ensayo">Ensayo: el público es inventado, menos tú <button type="button" id="callar">Probar sin comentarios</button></p></div>
@@ -96,5 +97,5 @@ if(/[?&]obs\b/.test(location.search))(function(){
   var a=document.getElementById('aviso');new MutationObserver(function(){if(a.textContent)mal('No se han cargado los datos del juego. Revisa internet y pulsa «Actualizar» en la fuente Navegador de OBS.')}).observe(a,{childList:true});
 })();
 </script>
-<script type="module" src="juego.js?v=12"></script>
+<script type="module" src="juego.js?v=13"></script>
 </body></html>

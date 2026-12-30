@@ -4,7 +4,8 @@ import {fiesta} from './fiesta.js';
 import {PLANETAS,espacio} from './planetas.js';
 const $=i=>document.getElementById(i),quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // ---- Ajustes que se pueden tocar
-const VOTAR=20, MAXIMO=40, AUSENTE=5;   // segundos de votación, muñecos a la vez, rondas sin escribir antes de irse
+// 45 s para votar: el chat llega con unos 30 s de retraso. En directo se ignoran los 6 primeros, que son votos de la pregunta anterior.
+const VOTAR=45, MAXIMO=40, AUSENTE=5;   // segundos de votación, muñecos a la vez, rondas sin escribir antes de irse
 const SALE=90,ASIENTOS=8, SUBEN=.62;             // plazas del cohete y parte del público que Lolo deja subir
 // Se puede quitar en la pantalla de inicio: con la casilla marcada, estos mensajes no salen (los demás salen tal cual)
 const FEAS=/\b(put[ao]s?|hij[oa]s? ?de ?put\w*|hijoput\w*|maric[oó]n\w*|gilipoll\w*|cabron\w*|zorras?|subnormal\w*|sudaca\w*|negrat\w*|nazis?|hitler|viola(r|dor|cion)\w*|pollas?|follar\w*|pendej\w*|nigg\w*|fuck\w*|bitch\w*|porno?\w*|suicid\w*)\b|https?:|www\.|\.(com|net)\b|\d{9}/i;
@@ -112,7 +113,7 @@ function comentario({id,nombre:n,texto}){
   if(modo=='hucha'){g.num=numero(t);if(g.v!=='turno'&&!g.cae)globo(g,crudo);return}
   if(modo=='cohete'){g.cosa=d;if(g.v!=='turno'&&!g.cae)globo(g,crudo);linea(n,crudo);return}
   const voto=/^(1+|v|verdad(ero)?|dato|es (un )?dato|true)(?!\S)/.test(t)?1:/^(2+|m|mentira|falso|es mentira|false)(?!\S)/.test(t)?0:null;
-  if(voto!==null&&fase=='vota'&&g.v!==voto){g.v=voto;sucio=true;nota(voto?660:440,0,.08,.05)}
+  if(voto!==null&&fase=='vota'&&!(OBS&&fin-performance.now()>(VOTAR-6)*1000)&&g.v!==voto){g.v=voto;sucio=true;nota(voto?660:440,0,.08,.05)}
   if(d&&!g.cae)muta(g,d);
   if(!/^[12]+$/.test(t)&&!g.cae)globo(g,crudo);linea(n,crudo);
 }
@@ -209,11 +210,27 @@ async function hucha(J){
   // lo que se ha visto en pantalla y lo que se recupera si se recarga la página
   const anota=()=>{const t=performance.now();hist.push({t,f:falta()});while(hist.length>1&&hist[1].t<t-2*RETRASO)hist.shift();guarda('dl_hucha',JSON.stringify({t:Date.now(),nivel,total,usados,quien:[...quien.keys()],nv:[...NV]}))},vio=(g,ok)=>{const d=g.visto-RETRASO;return hist.some((x,i)=>(hist[i+1]?.t??1e15)>=d&&ok(x.f))},
   recoge=async cs=>{for(const c of cs){usados.splice(usados.indexOf(c),1);total-=c.n}lleno=Math.min(1,total/meta);nota(700,0,.25,.09,'sine',330);bota=1;barra();fijo();await espera(.5)};
-  const nueva=()=>{total=0;usados=[];hist=[];ret=null;quien=new Map();meta=METAS[Math.min(nivel,METAS.length-1)];HMAX=meta<=200?50:100;apuro=0;lleno=0;$('invita').lastChild.textContent=`del 1 al ${HMAX}`;fijo();barra();anota()};
+  // Segunda jugada: quien juega recibe una propuesta con su nombre y sube de rango si vuelve a echar. Retos con cuenta atrás cuando el chat calla.
+  const prom=new Map(),OFERTA=75000,RETO=60000;let reto=null,viejo=null,nReto=0,retoT=0,of=null;
+  const libres=()=>{const l=[],s=new Set([...prom.values()].flatMap(p=>performance.now()-p.t<2*RETRASO?p.ns:[]));for(let i=2;i<=Math.min(HMAX,falta()-1);i++)if(!s.has(i)&&!usados.some(x=>x.n===i))l.push(i);return l},azarDe=l=>l[Math.floor(Math.random()*l.length)],
+  sug=()=>falta()<=HMAX?0:azarDe(libres())||0,premio=id=>{const n=(NV.get(id)||0)+1;return n<=RANGOS.length?`subes a ${rango(n)}`:`ganas la ★${n}`},
+  ofrece=g=>{const n=sug(),a=prom.get(g.id),t=performance.now();of={id:g.id,t,n,ns:[...(a&&t-a.t<2*RETRASO?a.ns:[]),...(n?[n]:[])],nombre:g.n};prom.delete(g.id);prom.set(g.id,of);if(prom.size>60)prom.delete(prom.keys().next().value);return n},
+  RETOS=[()=>{const n=azarDe(libres());return n&&{t:`¡Escribe ${n} y ganas!`,ok:x=>x===n}},()=>{const c=1+Math.floor(Math.random()*9);return{t:`Un número que acabe en ${c}`,ok:x=>x%10===c}},()=>({t:'Un número con dos cifras iguales',ok:x=>x>10&&x%11===0}),()=>({t:`Un número mayor que ${HMAX*.8}`,ok:x=>x>HMAX*.8}),()=>({t:'Tu número de la suerte',ok:()=>true}),()=>({t:'Un número más pequeño que 10',ok:x=>x<10})],
+  lanza=()=>{let z=null;if(falta()<=HMAX)z={t:`¿Quién echa ${falta()==1?'la que falta':`las ${falta()} que faltan`}?`,ok:x=>x===falta0};else for(let i=0;i<6&&!z;i++){const c=RETOS[nReto++%RETOS.length]();if(c&&libres().some(c.ok))z=c}if(!z)return;const falta0=falta();reto={...z,ini:performance.now(),fin:performance.now()+RETO,ya:new Set()};
+    pinta('anima','¡RETO! Tienes un minuto',reto.t);[523,784,1047].forEach((f,i)=>nota(f,i*.09,.18,.09));suelta(1.25,3,.2,30,6,['#ffcf1f','#ff8fc0','#7ae0ff'],6);gesto=1;if(performance.now()-habla0>4500)voz('h_reto')},
+  acabaR=()=>{if(reto){reto.fin=Math.min(reto.fin,performance.now());viejo=reto;reto=null}retoT=performance.now()},
+  cumple=(g,n)=>[reto,viejo].find(z=>z&&!z.ya.has(g.id)&&g.visto>=z.ini&&g.visto<z.fin+RETRASO*.75&&z.ok(n)),
+  // lo que gana quien acaba de echar su moneda, y la siguiente propuesta
+  premia=async(g,n,z,p,pr,otra)=>{if(z){z.ya.add(g.id);D.hu.retos++}if(z||p){asciende(g);const nv=NV.get(g.id);g.feliz=1;pinta('rango',z?`¡${g.n} ha superado el reto!`:otra?`¡${g.n} repite y sube!`:`¡${g.n} se estrena y sube!`,`${rango(nv)} ★${nv}`);[659,880,1175].forEach((f,i)=>nota(f,i*.09,.2,.1));suelta(1.25,3,.2,40,7,['#ffcf1f','#7ae0ff','#ff8fc0'],7);if(performance.now()-habla0>4500)voz('h_sube');await espera(pr?1:2.4);g.feliz=0;if(z===reto&&z)acabaR()}
+    const f=falta(),s=ofrece(g);if(!pr&&!hay()){pinta('anima',`${g.n}, ${f==1?'falta':'faltan'} ${f}. ¿Echas otra?`,s?`¡Prueba con el ${s}!`:'¡Puedes clavarla tú!');if(performance.now()-habla0>4500)voz('h_otra');await pausa(3)}};
+  const pintaR=()=>{const e=$('reto'),t=performance.now(),hayOf=of&&t-of.t<OFERTA,es=reto&&!(hayOf&&t-of.t<15000),x=falta()>0&&(es||hayOf);e.hidden=!x;if(!x)return;let a,b,q,d;
+    if(es){a='RETO';b=reto.t;q=reto.fin-t;d=RETO}else{if(of.n&&usados.some(x=>x.n===of.n)||of.n&&of.n>=falta()||!of.n&&falta()>HMAX){of.n=sug();if(of.n)of.ns.push(of.n)}a=`${of.nombre}, otra y ${premio(of.id)}`;b=of.n?`¿Qué tal el ${of.n}?`:`${falta()==1?'Falta 1':`Faltan ${falta()}`}: ¡clávala!`;q=of.t+OFERTA-t;d=OFERTA}
+    q=Math.max(0,q);const[h,m,i]=e.children;h.textContent=a;m.textContent=b;i.firstChild.style.transform=`scaleX(${q/d})`;const s=Math.ceil(q/1000);e.classList.toggle('es',!!es);if(es&&s<=5&&s!=e.s&&s>0)nota(880,0,.06,.05);e.s=s};setInterval(pintaR,250);
+  const nueva=()=>{acabaR();viejo=null;total=0;usados=[];hist=[];ret=null;quien=new Map();meta=METAS[Math.min(nivel,METAS.length-1)];HMAX=meta<=200?50:100;apuro=0;lleno=0;$('invita').lastChild.textContent=`del 1 al ${HMAX}`;fijo();barra();anota()};
   const hay=()=>[...G.values()].some(g=>g.v===null&&!g.cae),pausa=async s=>{const f=performance.now()+s*1000;while(performance.now()<f&&!hay())await espera(.1)};
   const echa=async(g,n,rapido)=>{moneda(n,g);nota(660,0,.08,.08);await espera(.62);total+=n;usados.push({n,p:!!g.casa});lleno=Math.min(1,total/meta);bota=1;[880,1175].forEach((f,i)=>nota(f,i*.07,.14,.09));suelta(1.25,3.1,.2,8,3,['#ffcf1f','#ffe27a'],3);barra();if(falta()>=0){fijo();anota()}await espera(rapido?.25:.7)};
-  const revienta=async(g,n)=>{pinta('no',`${g.n} ha echado ${n}. ¡Os habéis pasado!`,'¡REVIENTA!');temblor=1.4;const s=await voz('h_revienta');nota(300,0,.7,.14,'sawtooth',60);suelta(1.25,1.8,.2,120,8,['#ffcf1f','#ffc21a','#ffe27a'],8);lleno=0;abre=2;g.cae=1;g.vy=0;g.k=1;g.giro=4;await espera(Math.max(2.4,s));abre=null;if(G.get(g.id)===g)aFlota(g);if(++fallos>1&&nivel){nivel--;fallos=0}nueva()};
-  const clavado=async g=>{pinta('fiesta',`¡${g.n} lo ha clavado!`,`¡${meta} JUSTAS!`);finF=performance.now()+9000;gesto=1;fuegos(8);for(const x of G.values())if(!x.casa&&!x.cae)x.feliz=1;[523,659,784,1047,1319].forEach((f,i)=>nota(f,i*.1,.25,.1));for(let i=0;i<4;i++)setTimeout(()=>suelta(1.25,3,.2,40,7,['#ffcf1f','#ffe27a','#ff8fc0'],8),i*700);
+  const revienta=async(g,n)=>{D.hu.rotas++;pinta('no',`${g.n} ha echado ${n}. ¡Os habéis pasado!`,'¡REVIENTA!');temblor=1.4;const s=await voz('h_revienta');nota(300,0,.7,.14,'sawtooth',60);suelta(1.25,1.8,.2,120,8,['#ffcf1f','#ffc21a','#ffe27a'],8);lleno=0;abre=2;g.cae=1;g.vy=0;g.k=1;g.giro=4;await espera(Math.max(2.4,s));abre=null;if(G.get(g.id)===g)aFlota(g);const rv=g;if(++fallos>1&&nivel){nivel--;fallos=0}nueva();const s2=ofrece(rv);if(!hay()){pinta('anima',`${rv.n}, ¿quieres la revancha?`,`¡Empieza tú con el ${s2}!`);await pausa(3);fijo()}};
+  const clavado=async g=>{D.hu.llenas.push(meta);pinta('fiesta',`¡${g.n} lo ha clavado!`,`¡${meta} JUSTAS!`);finF=performance.now()+9000;gesto=1;fuegos(8);for(const x of G.values())if(!x.casa&&!x.cae)x.feliz=1;[523,659,784,1047,1319].forEach((f,i)=>nota(f,i*.1,.25,.1));for(let i=0;i<4;i++)setTimeout(()=>suelta(1.25,3,.2,40,7,['#ffcf1f','#ffe27a','#ff8fc0'],8),i*700);
     const s=await voz('h_clavado');await espera(Math.max(4.2,s+.6));for(const[id]of quien){const x=G.get(id);if(x&&id!=g.id)asciende(x)}asciende(g);const nv=NV.get(g.id);pinta('rango',`${g.n}, ya eres ${rango(nv)} ★${nv}`,quien.size>1?`Suben de rango los ${quien.size} que habéis jugado`:nv<RANGOS.length?`Otra más y serás ${rango(nv+1)}`:'¡Leyenda de la hucha!');await espera(2.6);for(const x of G.values())x.feliz=0;nivel++;fallos=0;nueva();await espera(await voz('h_nueva')*.6)};
   $('bordo').firstChild.textContent='YA DICHOS';$('tiempo').hidden=true;$('invita').firstChild.textContent='Escribe un número';let prev=null;try{prev=JSON.parse(guarda('dl_hucha'));if(Date.now()-prev.t>9e5)prev=null}catch{}
   if(prev){nivel=prev.nivel;for(const[k,v]of prev.nv)NV.set(k,v)}nueva();if(prev&&prev.total<meta){total=prev.total;usados=prev.usados;for(const k of prev.quien)quien.set(k,1);hist=[];lleno=total/meta;fijo();barra();anota()}gesto=1;await voz('h_hola');await pausa(3);
@@ -221,20 +238,23 @@ async function hucha(J){
     const lista=[...G.values()].filter(g=>g.v===null&&!g.cae).sort((a,b)=>a.orden-b.orden),g=lista[0],calla=()=>performance.now()-habla0>4500;
     if(g){const pr=lista.length>4,n=g.num;g.v='turno';quita(g);g.e=1.05;salta(g,HX,0,0,pr?.35:.5);sucio=true;await espera(pr?.4:.6);
       const mal=async(a,b,id)=>{pinta('anima',a,b);nota(300,0,.2,.08,'sawtooth',200);if(calla()&&id)voz(id);await espera(pr?1:2.2);aFlota(g);fijo()};
-      if(n===null||n===undefined){await mal(`${g.n}: ${g.texto}`,`Escribe un número del 1 al ${HMAX}`,'h_texto');continue}
+      if(n===null||n===undefined){const s=ofrece(g);await mal(`${g.n}: ${g.texto}`,s?`Ahora un número. ¿El ${s}?`:`¡Falta${falta()==1?'':'n'} ${falta()}! Escribe un número`,'h_texto');continue}
       if(n<1||n>HMAX){await mal(`${g.n}, el ${n} no vale`,`Tiene que ser del 1 al ${HMAX}`,'h_rango');continue}
-      const igual=usados.find(x=>x.n===n);if(igual&&!igual.p){await mal(`${g.n}, el ${n} ya está dicho`,'¡Prueba con otro número!','h_repe');continue}
+      const an=prom.get(g.id),p=an&&g.visto-an.t<2*RETRASO?an:null,z=cumple(g,n);let igual=usados.find(x=>x.n===n);if(igual&&!igual.p&&p?.ns.includes(n))igual=null;   // si se lo propuso Lolo, vale aunque otro se adelante
+      if(igual&&!igual.p){const s=ofrece(g);await mal(`${g.n}, el ${n} ya está dicho`,s?`¡Prueba con el ${s}!`:`¡Prueba con otro número!`,'h_repe');continue}
       // los reales van primero: la pandilla retira la moneda repetida y, de la última a la primera, las que harían reventar
       if(igual||n>falta()){const quita=igual?[igual]:[],de=usados.filter(x=>x.p&&x!==igual).reverse();let f=falta()+(igual?n:0);while(f<n&&de.length){const c=de.shift();quita.push(c);f+=c.n}
         if(quita.length&&f>=n){pinta('anima',`${g.n} echa ${n}`,'La pandilla le deja sitio');await espera(.8);await recoge(quita)}}
       else if(ret&&n===ret.f&&n<falta()&&g.visto-ret.t<RETRASO){for(const c of ret.cs)if(!usados.some(x=>x.n===c.n)){usados.push(c);total+=c.n}barra()}   // clavó lo que veía antes de que la pandilla recogiera
-      ret=null;
-      if(n>falta()&&vio(g,f=>f>=n)){const f=falta();await mal(`${g.n}, se te han adelantado con el ${n}`,`Ahora ${f==1?'falta':'faltan'} ${f}. ¡Otra vez!`);continue}
+      ret=null;const otra=quien.has(g.id)||NV.has(g.id);
+      if(n>falta()&&vio(g,f=>f>=n)){const f=falta();ofrece(g);await mal(`${g.n}, se te han adelantado con el ${n}`,`Ahora ${f==1?'falta':'faltan'} ${f}. ¡Otra vez!`);continue}
       quien.set(g.id,1);pinta('si',`${g.n} echa`,`+${n}`);await echa(g,n,pr);
-      if(falta()<0){await revienta(g,n);continue}if(!falta()){await clavado(g);if(G.get(g.id)===g){g.v='turno';aFlota(g)}continue}aFlota(g);
+      if(falta()<0){await revienta(g,n);continue}if(!falta()){if(z)D.hu.retos++;await clavado(g);ofrece(g);if(G.get(g.id)===g){g.v='turno';aFlota(g)}continue}await premia(g,n,z,p,pr,otra);aFlota(g);fijo();
       if(falta()<=HMAX&&!apuro){apuro=1;if(calla())voz('h_poco')}continue}
     // nadie en la cola: si el chat lleva un rato callado, anima la pandilla; si no, solo Lolo
     const q=performance.now(),solo=q-ultHab>CALLA;
+    if(reto&&q>reto.fin){pinta('','¡Se acabó el tiempo!','¡Ahora viene otro!');nota(392,0,.2,.08);nota(330,.15,.3,.08);acabaR();await pausa(3);fijo();continue}
+    if(!reto&&q-ultHab>25000&&q-retoT>9000&&!(of&&q-of.t<OFERTA)){lanza();if(reto){ultPandi=performance.now();await pausa(4.5);fijo();continue}retoT=q}
     if(q-ultPandi>(solo?9000:15000)){ultPandi=q;const libre=[],p=PANDI[vi%3];if(solo)for(let i=2;i<=Math.min(HMAX,Math.ceil(meta/7));i++)if(!usados.some(x=>x.n===i)&&total+i<=meta*.5&&falta()-i>=HMAX)libre.push(i);
       if(libre.length){vi++;const n=libre[Math.floor(Math.random()*libre.length)];p.v='demo';salta(p,HX,0,0,.7);await espera(.75);if(hay()){aCasa(p);continue}pinta('anima',`${p.n}, de la pandilla, echa`,`+${n}`);if(calla()&&vi%3==1)voz(['h_anima0','h_anima2','h_anima1'][nPandi++%3]);await echa(p,n);aCasa(p);tope=0;continue}
       const cs=usados.filter(x=>x.p);if(solo&&cs.length&&++tope>4){tope=0;const f=falta();pinta('anima','La pandilla recoge sus monedas','¿Quién empieza?');await recoge(cs);anota();ret={t:performance.now(),f,cs};await pausa(2.5);fijo();continue}
@@ -335,14 +355,21 @@ async function llave(p){if(tok&&Date.now()<tokFin)return tok;
 async function yt(p,ruta,q,n){const t=await llave(p);gasta(n);const r=await fetch(YTAPI+ruta+'?'+new URLSearchParams(q),{headers:{Authorization:'Bearer '+t}}),j=await r.json();
   if(r.status==401)tok='';if(!r.ok)throw Object.assign(new Error(),{motivo:j.error?.errors?.[0]?.reason||''});return j}
 // Resumen del directo: se guarda solo en el navegador de OBS y sale en pantalla cuando OBS deja de emitir (ya no lo ve el público)
-const VACIO=()=>({ini:Date.now(),t:Date.now(),com:0,gente:{},cosas:{},sin:[],feos:0,hueco:0,pico:0,vistas:[]});
-let D=(()=>{try{const d=JSON.parse(guarda('dl_resumen'));if(Date.now()-d.t<6e5)return d}catch{}return VACIO()})(),ultCom=Date.now();
-const guardaD=()=>{D.t=Date.now();guarda('dl_resumen',JSON.stringify(D))};
-function apunta(id,texto){const t=limpia(texto),k=Object.keys(DISFRAZ).find(k=>DISFRAZ[k].test(t));D.hueco=Math.max(D.hueco,Date.now()-ultCom);ultCom=Date.now();D.com++;D.gente[id]=(D.gente[id]||0)+1;
-  if(fea(t))D.feos++;else if(k)D.cosas[k]=(D.cosas[k]||0)+1;else if(D.sin.length<300)D.sin.push(texto.slice(0,60));guardaD()}
-function resumen(){D.hueco=Math.max(D.hueco,Date.now()-ultCom);guardaD();const e=$('resumen'),min=x=>Math.max(1,Math.round(x/6e4))+' min',n=Object.values(D.gente),l=(b,t)=>{const p=document.createElement('p'),q=document.createElement('b');q.textContent=b+': ';p.append(q,t);return p};
-  const h=document.createElement('h2');h.textContent='Resumen del directo';const c=Object.entries(D.cosas).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k} ${v}`).join(', ');
-  e.replaceChildren(h,l('Duración',min(Date.now()-D.ini)),l('Espectadores a la vez',D.vistas.length?`máximo ${D.pico}, media ${Math.round(D.vistas.reduce((a,b)=>a+b,0)/D.vistas.length)}`:'sin datos'),l('Comentarios',`${D.com} de ${n.length} ${n.length==1?'persona':'personas'}; ${n.filter(x=>x>1).length} repitieron`),l('Rato más largo sin comentarios',min(D.hueco)),l('Transformaciones',c||'ninguna'),...(D.feos?[l('Ocultados por el filtro',String(D.feos))]:[]),l('Sin transformación',D.sin.slice(-24).join(' · ')||'ninguno'));
+const VACIO=()=>({v:2,ini:Date.now(),t:Date.now(),com:0,gente:{},cosas:{},sin:[],feos:0,hueco:0,huecoM:0,vistas:[],hu:{llenas:[],rotas:0,retos:0}});
+let D=(()=>{try{const d=JSON.parse(guarda('dl_resumen'));if(d.v==2&&Date.now()-d.t<6e5)return d}catch{}return VACIO()})(),ultCom=Date.now();
+const guardaD=()=>{D.t=Date.now();guarda('dl_resumen',JSON.stringify(D))},minD=t=>Math.round((t-D.ini)/6e4),mideH=()=>{const h=Date.now()-ultCom;if(h>D.hueco){D.hueco=h;D.huecoM=minD(ultCom)}};
+function apunta(id,nombre,texto){const t=limpia(texto),k=Object.keys(DISFRAZ).find(k=>DISFRAZ[k].test(t)),y=Date.now();mideH();ultCom=y;D.com++;const g=D.gente[id]||={n:nombre.slice(0,18),c:0,a:y};g.c++;g.z=y;
+  if(fea(t))D.feos++;else if(modo=='cohete'&&k)D.cosas[k]=(D.cosas[k]||0)+1;else if((modo=='cohete'||!/^\D{0,4}\d+\D{0,4}$/.test(t))&&D.sin.length<300)D.sin.push(texto.slice(0,60));guardaD()}
+function resumen(){mideH();guardaD();const e=$('resumen'),n=Object.values(D.gente),l=(b,t)=>{const p=document.createElement('p'),q=document.createElement('b');q.textContent=b+': ';p.append(q,t);return p},V=D.vistas,pico=V.reduce((a,b)=>b[1]>a[1]?b:a,[0,0]);
+  const h=document.createElement('h2');h.textContent='Resumen del directo';
+  // bajones: cuántos había y cuántos quedaban tres minutos después
+  const caen=V.map(([m,x])=>[m,x,Math.min(...V.filter(y=>y[0]>=m&&y[0]<=m+3).map(y=>y[1]))]).filter(c=>c[1]-c[2]>1).sort((a,b)=>(b[1]-b[2])-(a[1]-a[2])).reduce((a,c)=>a.length<3&&a.every(x=>Math.abs(x[0]-c[0])>3)?[...a,c]:a,[]).sort((a,b)=>a[0]-b[0]);
+  const cada=[];for(let m=0;m<=(V.at(-1)?.[0]||0);m+=5){const x=V.filter(y=>y[0]>=m&&y[0]<m+5);if(x.length)cada.push(`${m}′ ${Math.max(...x.map(y=>y[1]))}`)}
+  const c=Object.entries(D.cosas).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k} ${v}`).join(', '),g=n.sort((a,b)=>b.c-a.c).slice(0,9).map(x=>{const q=Math.round((x.z-x.a)/6e4);return`${x.n} ${x.c} (min ${minD(x.a)}${q?` al ${minD(x.z)}`:''})`}).join(' · ');
+  e.replaceChildren(h,l('Juego',{hucha:'La hucha exacta',cohete:'El cohete de Lolo',dato:'¿Dato o mentira?'}[modo]+`, ${minD(Date.now())} min`),l('Espectadores a la vez',V.length?`máximo ${pico[1]} (min ${pico[0]}), media ${Math.round(V.reduce((a,b)=>a+b[1],0)/V.length)}`:'sin datos'),...(V.length?[l('Máximo cada 5 min',cada.slice(-24).join(' · ')),l('Cuándo se fue la gente',caen.map(x=>`min ${x[0]}, de ${x[1]} a ${x[2]}`).join(' · ')||'sin bajones claros')]:[]),
+    l('Comentarios sin contar los tuyos',`${D.com} de ${n.length} ${n.length==1?'persona':'personas'}; ${n.filter(x=>x.c>1).length} repitieron`),l('Rato más largo sin comentarios',`${Math.round(D.hueco/6e4)} min, desde el ${D.huecoM}`),
+    ...(modo=='hucha'?[l('Huchas llenas',D.hu.llenas.length+(D.hu.llenas.length?` (de ${D.hu.llenas.slice(-8).join(', ')})`:'')+`. Reventadas: ${D.hu.rotas}. Retos superados: ${D.hu.retos}`)]:modo=='cohete'?[l('Transformaciones',c||'ninguna')]:[]),
+    l('Quién comentó, cuánto y cuándo',g||'nadie'),...(D.feos?[l('Ocultados por el filtro',String(D.feos))]:[]),...(D.sin.length?[l(modo=='cohete'?'Sin transformación':'Otros mensajes',D.sin.slice(modo=='cohete'?-20:-10).join(' · '))]:[]));
   const f=document.createElement('p');f.textContent='Haz una captura y pásasela a Claude. Se quita al volver a emitir o con «Actualizar».';e.append(f);e.hidden=false}
 addEventListener('obsStreamingStopped',()=>{if(OBS&&guarda('dl_permiso'))resumen()});
 addEventListener('obsStreamingStarted',()=>{$('resumen').hidden=true;D=VACIO();ultCom=Date.now()});
@@ -355,8 +382,8 @@ async function solo(p){   // busca el directo, lee su chat y, cuando acaba, espe
       estado('Chat conectado');setTimeout(()=>{if($('estado').textContent=='Chat conectado')estado('')},4000);busca=0}
     const j=await yt(p,'liveChat/messages',{part:'snippet,authorDetails',liveChatId:chat,maxResults:200,...(pag&&{pageToken:pag})},5);
     if(falla>2)estado('');pag=j.nextPageToken||'';falla=0;
-    for(const m of j.items||[])if(m.snippet.displayMessage&&Date.parse(m.snippet.publishedAt)>=desde-5000){apunta(m.authorDetails.channelId,m.snippet.displayMessage);comentario({id:'yt:'+m.authorDetails.channelId,nombre:m.authorDetails.displayName.replace(/^@/,''),texto:m.snippet.displayMessage})}
-    if(video&&Date.now()-cuenta>6e4){cuenta=Date.now();yt(p,'videos',{part:'liveStreamingDetails',id:video},1).then(v=>{const n=+v.items?.[0]?.liveStreamingDetails?.concurrentViewers;if(n>=0){D.vistas.push(n);D.pico=Math.max(D.pico,n);guardaD()}}).catch(()=>{})}
+    for(const m of j.items||[])if(m.snippet.displayMessage&&Date.parse(m.snippet.publishedAt)>=desde-5000){if(!m.authorDetails.isChatOwner)apunta(m.authorDetails.channelId,m.authorDetails.displayName,m.snippet.displayMessage);comentario({id:'yt:'+m.authorDetails.channelId,nombre:m.authorDetails.displayName.replace(/^@/,''),texto:m.snippet.displayMessage})}
+    if(video&&Date.now()-cuenta>6e4){cuenta=Date.now();yt(p,'videos',{part:'liveStreamingDetails',id:video},1).then(v=>{const n=+v.items?.[0]?.liveStreamingDetails?.concurrentViewers;if(n>=0){D.vistas.push([minD(Date.now()),n]);guardaD()}}).catch(()=>{})}
     if(j.offlineAt)deja()
     await espera(Math.max(LEE,(j.pollingIntervalMillis||0)/1000))}
   catch(e){const m=e.motivo||'';

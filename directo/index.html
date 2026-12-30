@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>¿Dato o mentira? En directo</title>
+<meta name="claude:search" content="Concurso vertical para emitir en directo. El público escribe 1 o 2 en el chat, su muñeco 3D salta a la plataforma de dato o de mentira, y los que fallan caen al agua. Incluye un ensayo con público simulado y un cuadro para escribir como espectador.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<style>
+@font-face{font-family:Lilita;src:url(lib/LilitaOne-Regular.ttf)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#0b5fb8;color:#fff;font:16px/1.4 Lilita,system-ui,sans-serif;overflow:hidden;display:grid;place-items:center;color-scheme:light}
+#marco{position:relative;aspect-ratio:9/16;height:min(100dvh,177.78vw);container-type:inline-size;overflow:hidden;background:#3aa8f5}
+canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
+.capa{position:absolute;left:4cqw;right:4cqw}
+#panel{top:9.5cqw;text-align:center;background:#fff;color:#1c1446;border-radius:5cqw;padding:2.8cqw 4cqw 3.4cqw;box-shadow:0 1.6cqw 0 #1c1446;min-height:34cqw;display:grid;align-content:center;gap:1.5cqw}
+#panel.si{background:#18b558;color:#fff}#panel.no{background:#ef2f45;color:#fff}
+#sobre{font-size:4.6cqw}
+#frase{font-size:6.8cqw;line-height:1.08;text-wrap:balance}
+#tiempo{height:2.6cqw;border-radius:2cqw;background:#1c144622;overflow:hidden}
+#tiempo i{display:block;height:100%;width:100%;background:#ffcf1f;transform-origin:0 0}
+.voto{position:absolute;top:113cqw;width:43cqw;text-align:center;font-size:7.4cqw;line-height:1;padding:2cqw 0;border-radius:4cqw;box-shadow:0 1cqw 0 #1c1446}
+.voto small{display:block;font-size:4.2cqw;margin-top:.8cqw}
+#v1{left:4cqw;background:#18b558}#v0{right:4cqw;background:#ef2f45}
+#rachas{top:1.8cqw;display:flex;gap:2cqw;justify-content:center;font-size:3.9cqw;white-space:nowrap;height:6cqw}
+#rachas span{background:#1c1446;border-radius:3cqw;padding:.4cqw 2.4cqw;overflow:hidden;text-overflow:ellipsis}
+#abajo{bottom:0;left:0;right:0;padding:3cqw 4cqw max(4cqw,env(safe-area-inset-bottom))}
+#feed{display:grid;gap:1.2cqw;justify-items:start;font:500 max(13px,3.5cqw)/1.25 system-ui,sans-serif;margin-bottom:2.5cqw}
+#feed p{margin:0;background:#0b1d4bb0;border-radius:3cqw;padding:1cqw 2.6cqw;overflow-wrap:anywhere}
+#feed b{color:#ffe27a}
+form{display:flex;gap:8px}
+input{flex:1;font:16px system-ui,sans-serif;min-height:46px;border:0;border-radius:14px;padding:0 14px;background:#fff;color:#1c1446}
+button{font:17px Lilita,system-ui,sans-serif;min-height:46px;border:0;border-radius:14px;padding:0 16px;background:#ffcf1f;color:#1c1446;cursor:pointer}
+:focus-visible{outline:3px solid #1c1446;outline-offset:2px}
+#marca{position:absolute;right:3cqw;top:133cqw;font-size:3.6cqw;opacity:.95}
+#ensayo{font:600 13px system-ui,sans-serif;margin:7px 0 0;text-align:center;text-shadow:0 1px 3px #0b1d4b}
+#inicio{position:absolute;inset:0;display:grid;align-content:end;justify-items:center;gap:3cqw;padding:0 7cqw 12cqw;text-align:center;background:linear-gradient(#0b1d4b55,#0b1d4be6 65%)}
+#inicio h1{margin:0;font-weight:400;font-size:13cqw;line-height:1.02;text-shadow:0 .8cqw 0 #1c1446}
+#inicio p{margin:0;font:500 max(15px,4.2cqw)/1.35 system-ui,sans-serif;max-width:32em}
+#real input{flex:none}#real{flex-direction:column;width:100%}#real button{font-size:18px!important}#estado{top:52cqw;text-align:center;font:600 13px system-ui;text-shadow:0 1px 3px #0b1d4b}#aviso{color:#ffe27a}
+#inicio button{font-size:max(20px,6cqw);padding:12px 34px}
+[hidden]{display:none!important}
+</style></head><body>
+<main id="marco">
+<canvas id="c" aria-label="Escenario con Lolo y los muñecos del público"></canvas>
+<div id="juego" hidden>
+<div id="rachas" class="capa"></div>
+<div id="panel" class="capa" aria-live="polite"><div id="sobre"></div><div id="frase"></div><div id="tiempo"><i></i></div></div>
+<div id="v1" class="voto">1 · DATO<small>0 votos</small></div><div id="v0" class="voto">2 · MENTIRA<small>0 votos</small></div>
+<div id="estado" class="capa" hidden></div><div id="marca">@datoloco54</div>
+<div id="abajo" class="capa"><div id="feed"></div>
+<form id="f"><input id="txt" autocomplete="off" maxlength="60" placeholder="Escribe 1, 2 o pirata" aria-label="Escribe como un espectador"><button>Enviar</button></form>
+<p id="ensayo">Ensayo: el público es inventado, menos tú</p></div>
+</div>
+<div id="inicio"><h1>¿Dato o mentira?</h1><p id="expl">El público escribe 1 o 2 en el chat. Su muñeco salta a esa plataforma y, si falla, cae al agua.</p><button id="ir">Empezar el ensayo</button>
+<form id="real" hidden><p>O conéctalo a tu directo de YouTube, ya en marcha:</p>
+<input id="enlace" autocomplete="off" placeholder="Enlace del directo" aria-label="Enlace del directo de YouTube">
+<input id="clave" type="password" autocomplete="off" placeholder="Clave de YouTube" aria-label="Clave de la API de YouTube">
+<button id="irreal">Empezar con el chat real</button></form><p id="aviso" role="alert"></p></div>
+</main>
+<script type="module" src="juego.js"></script>
+</body></html>

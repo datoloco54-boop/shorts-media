@@ -1,0 +1,15 @@
+{
+ "voces": {
+  "h_hola": "¡Hola! Soy Lolo. Escribe un número en el chat, y entre todos llenamos la hucha. Tiene que quedar justa.",
+  "h_clavado": "¡Clavado! ¡Hucha llena, justa, justa!",
+  "h_revienta": "¡Os habéis pasado! La hucha ha reventado.",
+  "h_repe": "Ese número ya está dicho. ¡Prueba con otro!",
+  "h_rango": "¡Uy! Con ese número no vale. Mira el máximo en la pantalla.",
+  "h_poco": "¡Falta muy poco! Piensa bien el número.",
+  "h_anima0": "¿Y tú, qué número echas? Escríbelo en el chat.",
+  "h_anima1": "No vale repetir número, así que elige bien.",
+  "h_anima2": "La pandilla ha empezado. ¿Quién la termina?",
+  "h_nueva": "¡Vamos con otra hucha! Vuelta a empezar.",
+  "h_texto": "Eso está muy bien, pero yo quiero un número."
+ }
+}

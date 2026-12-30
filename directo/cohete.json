@@ -7,7 +7,7 @@
   "Pasa, pasa. ¡A bordo!"
  ],
  "agua": [
-  "Uy, no. ¡Al agua!",
+  "Pues va a ser que no. ¡Al agua!",
   "Casi, pero no.",
   "Buen intento. ¡Al agua!",
   "Lo he pensado bien, y no.",
@@ -39,5 +39,71 @@
   "payaso": "un payaso",
   "piloto": "piloto",
   "fantasma": "un fantasma"
- }
+ },
+ "anima": [
+  {
+   "t": "¿Hay alguien ahí?",
+   "s": "Escribe un hola y te saco en pantalla"
+  },
+  {
+   "t": "¿Tortilla con cebolla o sin cebolla?",
+   "s": "De tu respuesta depende que subas"
+  },
+  {
+   "t": "¡El primero que escriba sube seguro!",
+   "s": "Corre, que te quitan el sitio",
+   "seguro": 1
+  },
+  {
+   "t": "¿De qué ciudad eres?",
+   "s": "Escríbela y te digo si subes"
+  },
+  {
+   "t": "¿Playa o montaña?",
+   "s": "Contesta, que el cohete no espera"
+  },
+  {
+   "t": "¿Qué te llevarías al espacio?",
+   "s": "Solo vale una cosa"
+  },
+  {
+   "t": "Y tú, ¿de qué huyes?",
+   "s": "Del lunes, del jefe, de tu ex... Cuéntamelo"
+  },
+  {
+   "t": "Y tú, ¿de perros o de gatos?",
+   "s": "Piénsalo bien, que yo también opino"
+  },
+  {
+   "t": "¡No seas tímido!",
+   "s": "Lo peor que te puede pasar aquí es mojarte"
+  },
+  {
+   "t": "Quedan asientos libres",
+   "s": "¿Quién se viene conmigo?"
+  }
+ ],
+ "ejemplos": [
+  {
+   "d": "pizza",
+   "t": "«tengo hambre»",
+   "s": "Mira, si escribes que tienes hambre, te conviertes en pizza"
+  },
+  {
+   "d": "maleta",
+   "t": "«huyo del lunes»",
+   "s": "Si huyes del lunes, acabas siendo una maleta"
+  },
+  {
+   "d": "",
+   "t": "«porque sí»",
+   "s": "Y si no me convences, pasa esto"
+  }
+ ],
+ "pocos": "¡No esperamos más! Despegamos con los que estamos.",
+ "vota": [
+  "¿Es que nadie se atreve? Escribe uno o dos.",
+  "Venga, que es fácil. Uno, dato. Dos, mentira.",
+  "Todavía estás a tiempo. ¡Vota!"
+ ]
 }

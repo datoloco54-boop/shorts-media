@@ -198,20 +198,28 @@ async function escucha({chat,key}){const desde=Date.now();
       for(const m of j.items||[])if(m.snippet.displayMessage&&Date.parse(m.snippet.publishedAt)>=desde-5000)comentario({id:'yt:'+m.authorDetails.channelId,nombre:m.authorDetails.displayName.replace(/^@/,''),texto:m.snippet.displayMessage});
       if(j.offlineAt)return estado('El directo ha terminado');await espera(Math.max(LEER,(j.pollingIntervalMillis||0)/1000))}
     catch(e){if(/quota/i.test(e.motivo))return estado('Se ha gastado el cupo de lecturas de hoy');if(/liveChatEnded|liveChatNotFound/.test(e.motivo))return estado('El chat ha terminado');if(++falla>2)estado('Reconectando con el chat');await espera(Math.min(60,3*2**falla))}}}
+// Abierto desde el panel del iPhone: el panel lee el chat con la autorización que ya tiene, sin clave ni enlace
+let PANEL='';if(location.hostname=='127.0.0.1'||location.hostname=='localhost'){const q=new URLSearchParams(location.search).get('panel');try{if(q)sessionStorage.dl_panel=q;PANEL=q||sessionStorage.dl_panel||''}catch{PANEL=q||''}if(q)history.replaceState(null,'',location.pathname)}
+async function panel(ruta){let r;try{r=await fetch('/api/directo/'+ruta,{headers:{'X-Token':PANEL}})}catch{throw new Error('El panel no responde. Ciérralo y vuelve a abrirlo.')}const j=await r.json();if(!r.ok)throw Object.assign(new Error(j.error=='token'?'El panel se ha reiniciado. Ábrelo otra vez y pulsa «Directo».':j.error),{fin:j.fin||r.status==403});return j}
+async function escuchaPanel(){const desde=Date.now();for(let pag='',falla=0;;){try{const j=await panel('mensajes?pagina='+encodeURIComponent(pag));pag=j.pagina;falla=0;estado('');
+      for(const m of j.mensajes)if(Date.parse(m.hora)>=desde-5000)comentario({id:'yt:'+m.id,nombre:m.nombre.replace(/^@/,''),texto:m.texto});
+      if(j.fin)return estado('El directo ha terminado');await espera(j.espera)}
+    catch(e){if(e.fin)return estado(e.message);if(++falla>2)estado('Reconectando con el chat');await espera(Math.min(60,3*2**falla))}}}
 // Dentro de Claude no se puede llamar a YouTube: ahí solo aparece el ensayo
-fetch(API+'/videos').then(()=>{$('real').hidden=false},()=>{});
+if(PANEL){$('real').hidden=false;$('real').classList.add('panel');$('enlace').required=$('clave').required=false;$('pide').textContent='Con tu directo de YouTube ya en marcha:';$('irreal').textContent='Empezar con mi directo'}
+else fetch(API+'/videos').then(()=>{$('real').hidden=false},()=>{});
 try{$('enlace').value=localStorage.dl_enlace||'';$('clave').value=localStorage.dl_clave||''}catch{}
 $('f').onsubmit=e=>{e.preventDefault();const v=$('txt').value.trim();if(v)comentario({id:'yo',nombre:'Tú',texto:v});$('txt').value=''};
 async function empieza(real){
   $('ir').disabled=$('irreal').disabled=true;$('aviso').textContent='';
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}   // en iPhone, que suene aunque esté en silencio
   if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();an=ac.createAnalyser();an.fftSize=256;an.connect(ac.destination)}ac.resume();filtro=$('filtro').checked;modo=document.querySelector('[name=modo]:checked').value;decorado();document.body.dataset.modo=modo;
-  try{let con;if(real){const l=$('enlace').value.trim(),k=$('clave').value.trim();con=await conecta(l,k);try{localStorage.dl_enlace=l;localStorage.dl_clave=k}catch{}}
+  try{let con;if(real&&PANEL)await panel('conecta');else if(real){const l=$('enlace').value.trim(),k=$('clave').value.trim();con=await conecta(l,k);try{localStorage.dl_enlace=l;localStorage.dl_clave=k}catch{}}
     const datos=await(await fetch(modo=='cohete'?'cohete.json':'datos.json')).json().catch(()=>{throw new Error('No se ha podido cargar el directo. Recarga la página.')});await document.fonts.load('44px Lilita');
     if(real)for(const i of['f','ensayo','feed'])$(i).hidden=true;
     $('inicio').hidden=true;$('juego').hidden=false;setInterval(base,230);
     const luz=()=>navigator.wakeLock?.request('screen').catch(()=>{});luz();document.addEventListener('visibilitychange',()=>{if(!document.hidden){luz();ac.resume()}});
-    if(real)escucha(con);else ensayo();(modo=='cohete'?vuelo:partida)(datos)}
+    if(real&&PANEL)escuchaPanel();else if(real)escucha(con);else ensayo();(modo=='cohete'?vuelo:partida)(datos)}
   catch(e){$('ir').disabled=$('irreal').disabled=false;$('aviso').textContent=e.message}}
 for(const m of document.querySelectorAll('[name=modo]'))m.onchange=()=>{modo=m.value;decorado()};
 $('ir').onclick=()=>empieza(false);$('real').onsubmit=e=>{e.preventDefault();empieza(true)};

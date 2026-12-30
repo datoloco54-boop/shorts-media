@@ -73,8 +73,24 @@ fieldset b{display:block;font:20px Lilita,sans-serif}fieldset :checked+span{back
 <input id="enlace" autocomplete="off" placeholder="Enlace del directo" aria-label="Enlace del directo de YouTube">
 <input id="clave" type="password" autocomplete="off" placeholder="Clave de YouTube" aria-label="Clave de la API de YouTube">
 <button id="irreal">Empezar con el chat real</button></form>
-<form id="pc" hidden><p>O emite desde el ordenador y deja que este iPhone le pase el chat:</p><input id="cod" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="Código que sale en OBS" aria-label="Código que sale en OBS"><button id="irpc">Pasar el chat al ordenador</button></form>
+<form id="pc" hidden><p>Para emitir desde el ordenador, conecta OBS una sola vez. Después lee el chat sin el iPhone:</p><input id="cod" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="Código que sale en OBS" aria-label="Código que sale en OBS"><button id="irpc">Conectar OBS</button></form>
 <p id="paso" role="status"></p><p id="aviso" role="alert"></p></div>
 </main>
+<script>
+// En OBS nunca debe quedar la pantalla vacía: avisa mientras carga y si algo falla. Va aparte de juego.js para que funcione aunque juego.js no arranque.
+if(/[?&]obs\b/.test(location.search))(function(){
+  var j=document.getElementById('juego'),d=document.createElement('div'),fallo=false;
+  d.id='avisoobs';d.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:99;display:flex;align-items:center;justify-content:center;text-align:center;padding:8vw;background:#1c1446;color:#fff;font:700 6vw/1.35 Lilita,Arial,sans-serif';
+  function di(t){d.textContent=t}
+  function mal(t){if(!j.hidden||fallo)return;fallo=true;di(t)}
+  var gl=null;try{var c=document.createElement('canvas');gl=c.getContext('webgl2');var x=gl&&gl.getExtension('WEBGL_lose_context');if(x)x.loseContext()}catch(e){}
+  di('Cargando el directo…');document.body.appendChild(d);
+  if(!gl)mal('OBS no puede dibujar el juego en 3D. En OBS: Ajustes, Avanzado, Fuentes. Cambia la casilla de aceleración por hardware del navegador y reinicia OBS.');
+  addEventListener('error',function(e){mal('El juego no ha arrancado. Pulsa «Actualizar» en la fuente Navegador de OBS. ('+(e.message||'no se ha cargado un archivo')+')')},true);
+  setTimeout(function(){mal('El juego tarda demasiado en cargar. Revisa internet y pulsa «Actualizar» en la fuente Navegador de OBS.')},25000);
+  setInterval(function(){if(!j.hidden)d.style.display='none'},200);
+  var a=document.getElementById('aviso');new MutationObserver(function(){if(a.textContent)mal('No se han cargado los datos del juego. Revisa internet y pulsa «Actualizar» en la fuente Navegador de OBS.')}).observe(a,{childList:true});
+})();
+</script>
 <script type="module" src="juego.js"></script>
 </body></html>

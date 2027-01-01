@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {persona,lolo,cohete,DISFRAZ,une,caja,cil,bola,mat} from './munecos.js?v=16';
 import {fiesta} from './fiesta.js';
-import {creaDibuja} from './dibuja.js?v=17';
+import {creaDibuja} from './dibuja.js?v=18';
 import {PLANETAS,espacio} from './planetas.js?v=16';
 const $=i=>document.getElementById(i),quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // ---- Ajustes que se pueden tocar
@@ -68,7 +68,7 @@ const cargas=[];function carga3(t){const c=document.createElement('canvas');c.wi
 function sueltaCarga(z){z.a=z.o.position.toArray();z.b=[CX,2.6,.1];z.k=0;z.d=.8;z.fin=1;z.cae=0}
 function mueveCargas(dt){for(let i=cargas.length;i--;){const z=cargas[i];if(z.k>=1)continue;z.k=Math.min(1,z.k+dt/z.d);const k=z.cae?z.k*z.k:z.k;z.o.position.set(z.a[0]+(z.b[0]-z.a[0])*k,z.a[1]+(z.b[1]-z.a[1])*k+(z.cae?0:Math.sin(k*Math.PI)*1.8),z.a[2]+(z.b[2]-z.a[2])*k);z.o.rotation.set(0,z.cae?(1-k)*3:k*5,0);if(z.fin)z.o.scale.setScalar(1-k*.75);if(z.k>=1){if(z.cae){nota(120,0,.25,.16,'sine',50);suelta(z.b[0],.2,z.b[2],14,4,['#ffe9c4','#d99a4e'],3)}else{S.remove(z.o);z.o.material.map.dispose();z.o.material.dispose();z.o.geometry.dispose();cargas.splice(i,1)}}}}
 let voces,voces2;   // voces.json: cada frase en MP3, en base64
-async function carga(id){if(!buf[id])buf[id]=(voces??=fetch(modo=='dibuja'?'voces_dibuja.json?v=17':'voces.json?v=16').then(r=>r.json())).then(async v=>v[id]?v:await(voces2??=fetch('voces_dato.json?v=15').then(r=>r.json()))).then(v=>ac.decodeAudioData(Uint8Array.from(atob(v[id]),c=>c.charCodeAt(0)).buffer)).catch(()=>{buf[id]=null});return buf[id]}
+async function carga(id){if(!buf[id])buf[id]=(voces??=fetch(modo=='dibuja'?'voces_dibuja.json?v=18':'voces.json?v=16').then(r=>r.json())).then(async v=>v[id]?v:await(voces2??=fetch('voces_dato.json?v=15').then(r=>r.json()))).then(v=>ac.decodeAudioData(Uint8Array.from(atob(v[id]),c=>c.charCodeAt(0)).buffer)).catch(()=>{buf[id]=null});return buf[id]}
 async function di(id){const b=await carga(id);try{fuente?.stop()}catch{}if(!b)return 2.5;fuente=ac.createBufferSource();fuente.buffer=b;fuente.connect(an);fuente.start();return b.duration}
 function nota(f,t=0,d=.12,g=.12,tipo='triangle',f2=f){const o=ac.createOscillator(),a=ac.createGain(),t0=ac.currentTime+t;o.type=tipo;o.frequency.setValueAtTime(f,t0);o.frequency.exponentialRampToValueAtTime(f2,t0+d);a.gain.setValueAtTime(g,t0);a.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(a).connect(ac.destination);o.start(t0);o.stop(t0+d)}
 function chof(){const n=ac.sampleRate*.35,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**2;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=1400;g.gain.value=.22;s.connect(f).connect(g).connect(ac.destination);s.start()}
@@ -255,7 +255,7 @@ async function hucha(J){
     const s=await voz('h_clavado');await espera(Math.max(4.2,s+.6));for(const[id]of quien){const x=G.get(id);if(x&&id!=g.id)asciende(x)}asciende(g);const nv=NV.get(g.id);pinta('rango',`${g.n}, ya eres ${rango(nv)} ★${nv}`,quien.size>1?`Suben de rango los ${quien.size} que habéis jugado`:nv<RANGOS.length?`Otra más y serás ${rango(nv+1)}`:'¡Leyenda de la hucha!');await espera(2.6);for(const x of G.values())x.feliz=0;nivel++;fallos=0;nueva();await espera(await voz('h_nueva')*.6)};
   $('bordo').firstChild.textContent='YA DICHOS';$('tiempo').hidden=true;$('invita').firstChild.textContent='Escribe un número';let prev=null;try{prev=JSON.parse(guarda('dl_hucha'));if(Date.now()-prev.t>27e5)prev=null}catch{}
   if(prev){nivel=prev.nivel;for(const[k,v]of prev.nv)NV.set(k,v)}nueva();if(prev&&prev.total<meta){total=prev.total;usados=prev.usados;for(const k of prev.quien)quien.set(k,1);hist=[];lleno=total/meta;fijo();barra();anota()}gesto=1;await voz('h_hola');await pausa(3);
-  for(;;){ronda++;for(const g of[...G.values()])if(g.v=='flota'&&performance.now()-g.visto>FLOTA)fuera(g.id);
+  for(;;){ronda++;if(empezar){empezar=false;if(nivel||total){nivel=0;fallos=0;nueva()}}for(const g of[...G.values()])if(g.v=='flota'&&performance.now()-g.visto>FLOTA)fuera(g.id);
     const lista=[...G.values()].filter(g=>g.v===null&&!g.cae).sort((a,b)=>a.orden-b.orden),g=lista[0],calla=()=>performance.now()-habla0>4500;
     if(g){const pr=lista.length>4,n=g.num;g.v='turno';quita(g);g.e=1.05;salta(g,HX,0,0,pr?.35:.5);sucio=true;await espera(pr?.4:.6);
       const mal=async(a,b,id)=>{pinta('anima',a,b);nota(300,0,.2,.08,'sawtooth',200);if(calla()&&id)voz(id);await espera(pr?1:2.2);aFlota(g);fijo()};
@@ -394,12 +394,14 @@ function resumen(){mideH();guardaD();const e=$('resumen'),n=Object.values(D.gent
     l('Quién comentó, cuánto y cuándo',g||'nadie'),...(D.feos?[l('Ocultados por el filtro',String(D.feos))]:[]),...(D.sin.length?[l(modo=='cohete'?'Sin transformación':'Otros mensajes',D.sin.slice(modo=='cohete'||modo=='dibuja'?-20:-10).join(' · '))]:[]));
   const f=document.createElement('p');f.textContent='Haz una captura y pásasela a Claude. Se quita al volver a emitir o con «Actualizar».';e.append(f);e.hidden=false}
 addEventListener('obsStreamingStopped',()=>{if(OBS&&guarda('dl_permiso'))resumen()});
-addEventListener('obsStreamingStarted',()=>{$('resumen').hidden=true;D=VACIO();ultCom=Date.now()});
+addEventListener('obsStreamingStarted',()=>{directoNuevo();$('resumen').hidden=true;D=VACIO();ultCom=Date.now()});
+// Cada directo empieza de cero (hucha pequeña, dibujos de estreno); recargar a mitad del mismo directo conserva la hucha
+let empezar=false;function directoNuevo(){guarda('dl_hucha','');empezar=true;DJ?.nuevo()}
 async function solo(p){   // busca el directo, lee su chat y, cuando acaba, espera al siguiente
   const desde=Date.now();let chat='',video='',cuenta=0,pag='',falla=0,busca=0,vistos=new Map(),emite=null;const deja=()=>{vistos.set(chat,Date.now());chat=''};
   for(;;)try{
     if(!chat){const j=await yt(p,'liveBroadcasts',{part:'snippet,status',...(busca%2?{mine:true}:{broadcastStatus:'active',broadcastType:'all'}),maxResults:busca%2?25:5},1);
-      chat=j.items?.filter(b=>!(busca%2)||/^(live|liveStarting|testing)$/.test(b.status?.lifeCycleStatus)).find(b=>b.snippet.liveChatId&&Date.now()-(vistos.get(b.snippet.liveChatId)||0)>6e4);video=chat?.id||'';chat=chat?.snippet.liveChatId||'';falla=0;pag='';
+      chat=j.items?.filter(b=>!(busca%2)||/^(live|liveStarting|testing)$/.test(b.status?.lifeCycleStatus)).find(b=>b.snippet.liveChatId&&Date.now()-(vistos.get(b.snippet.liveChatId)||0)>6e4);video=chat?.id||'';if(video){const v=guarda('dl_video');if(v&&v!=video)directoNuevo();guarda('dl_video',video)}chat=chat?.snippet.liveChatId||'';falla=0;pag='';
       if(!chat){try{self.obsstudio?.getStatus?.(x=>emite=x?.streaming)}catch{}estado(emite&&busca>5?'Buscando el chat de tu directo':'');await espera(busca++<120?10:60);continue}
       estado('Chat conectado');setTimeout(()=>{if($('estado').textContent=='Chat conectado')estado('')},4000);busca=0}
     const j=await yt(p,'liveChat/messages',{part:'snippet,authorDetails',liveChatId:chat,maxResults:200,...(pag&&{pageToken:pag})},5);
@@ -449,7 +451,7 @@ async function empieza(real){
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}   // en iPhone, que suene aunque esté en silencio
   if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();an=ac.createAnalyser();an.fftSize=256;an.connect(ac.destination)}ac.resume();filtro=$('filtro').checked;modo=document.querySelector('[name=modo]:checked').value;decorado();document.body.dataset.modo=modo;
   try{let con;if(OBS);else if(real&&PANEL)await panel('conecta');else if(real){const l=$('enlace').value.trim(),k=$('clave').value.trim();con=await conecta(l,k);try{localStorage.dl_enlace=l;localStorage.dl_clave=k}catch{}}
-    const datos=await(await fetch(modo=='dato'?'datos.json?v=15':modo=='hucha'?'hucha.json?v=12':modo=='dibuja'?'dibuja.json?v=17':'cohete.json?v=16')).json().catch(()=>{throw new Error('No se ha podido cargar el directo. Recarga la página.')});await document.fonts.load('44px Lilita');
+    const datos=await(await fetch(modo=='dato'?'datos.json?v=15':modo=='hucha'?'hucha.json?v=12':modo=='dibuja'?'dibuja.json?v=18':'cohete.json?v=16')).json().catch(()=>{throw new Error('No se ha podido cargar el directo. Recarga la página.')});await document.fonts.load('44px Lilita');
     if(real)for(const i of['f','ensayo','feed'])$(i).hidden=true;
     $('inicio').hidden=true;$('juego').hidden=false;sacaPandi();pintaE();invita();setInterval(base,230);
     const luz=()=>navigator.wakeLock?.request('screen').catch(()=>{});luz();document.addEventListener('visibilitychange',()=>{if(!document.hidden){luz();ac.resume()}});

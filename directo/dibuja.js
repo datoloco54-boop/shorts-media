@@ -1,7 +1,9 @@
 // «¿Qué dibuja Lolo?»: un trazo de luz se completa en unos 40 segundos y el chat adivina qué es.
 // El chat llega con retraso: un acierto vale hasta MARGEN después de acabar el dibujo y se ordena por la hora del comentario, no por la de llegada.
-import {DIBUJOS} from './dibujos.js?v=17';
-const DURA=40,TRAS=11,FINAL=5.6,MARGEN=30;   // segundos: dibujo, lo que queda desde el primer acierto, celebración y margen del retraso
+import {DIBUJOS} from './dibujos.js?v=18';
+const DURA=38,RAPIDO=27,NRAP=6,TRAS=11,FINAL=5.6,MARGEN=30;   // segundos: dibujo, lo que queda desde el primer acierto, celebración y margen del retraso
+// casi todo el público entra al principio y se va en 3 o 4 minutos: los primeros dibujos son más rápidos y de los más vistosos
+const ESTRENO=['dinosaurio','hamburguesa','pulpo','cohete','elefante','pizza','fantasma','pinguino','volcan','robot','ballena','taco','jirafa','nieve','conejo','guitarra'];
 const COLOR={roj:'#ff5a6e',azul:'#6ea2ff',verd:'#5df08a',amarill:'#ffe14d',naranj:'#ffa238',rosa:'#ff8fd0',morad:'#c58bff',lila:'#c58bff',violeta:'#c58bff',blanc:'#ffffff',celeste:'#4de1ff',turquesa:'#4de1ff',marron:'#e0a06a',dorad:'#ffcf1f',fucsia:'#ff4fb0'};
 const GRUPO=[['comida',/^(la |una |de )?(comidas?|comer|algo de comer)$/,'Se come'],['un animal',/^(un |de |los )?animal(es)?$/,'Es un animal'],['un viaje',/^(un |de )?(viajes?|transportes?|vehiculos?)$/,'Sirve para viajar'],['el cielo',/^(el |del )?cielo$/,'Mira hacia arriba']];
 const limpio=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -79,19 +81,19 @@ export function creaDibuja({T,S,L,PANDI,G,$,pinta,nota,di,carga,espera,asciende,
     const gr=GRUPO.find(x=>x[1].test(t));if(gr){pedido=gr;avisa('cambia',`${g.n} elige el siguiente`,`¡Será sobre ${gr[0]}!`,2.6,'p_cat');return}
     if(/^(hola+|buenas|hey|ey|holi)\b/.test(t)){avisa('anima',`¡Hola, ${g.n}!`,'¿Tú qué crees que es?',2.6,'p_hey');return}
     avisa('no',`${g.n}: ${['¡No es eso!','¡Casi, casi no!','¡Sigue mirando!','¡Prueba otra vez!'][nNo++%4]}`,crudo.length>60?crudo.slice(0,58)+'…':crudo,2.8,uni(['p_no0','p_no1','p_no2','p_no3','p_no4']),0,1)}
-  const sig=()=>{let ya=[];try{ya=JSON.parse(guarda('dl_dibujos')||'[]')}catch{}let l=DIBUJOS.filter(d=>!ya.includes(d.id));if(pedido){const m=DIBUJOS.filter(d=>d.p==pedido[2]),a=m.filter(d=>!ya.includes(d.id));l=a.length?a:m.filter(d=>!ya.slice(-6).includes(d.id));pedido=null}else if(l.length){const o=l.filter(d=>d.p!=act?.d.p);if(o.length)l=o}else{ya=ya.slice(-20);l=DIBUJOS.filter(d=>!ya.includes(d.id))}
+  const sig=()=>{let ya=[];try{ya=JSON.parse(guarda('dl_dibujos')||'[]')}catch{}let l=DIBUJOS.filter(d=>!ya.includes(d.id));if(pedido){const m=DIBUJOS.filter(d=>d.p==pedido[2]),a=m.filter(d=>!ya.includes(d.id));l=a.length?a:m.filter(d=>!ya.slice(-6).includes(d.id));pedido=null}else if(l.length){const o=l.filter(d=>d.p!=act?.d.p);if(o.length)l=o;const e=num<NRAP?l.filter(d=>ESTRENO.includes(d.id)):[];if(e.length)l=e}else{ya=ya.slice(-20);l=DIBUJOS.filter(d=>!ya.includes(d.id))}
     const d=l[Math.floor(Math.random()*l.length)];guarda('dl_dibujos',JSON.stringify([...ya.filter(x=>x!=d.id),d.id].slice(-55)));return d};
   const reloj=()=>{const q=Math.max(0,Math.ceil((fin-ahora())/1000)),b=$('bordo');b.firstChild.textContent=fase=='dibuja'?`${act?.ok.length?'¡CORRE!':'QUEDAN'} 0:${String(q).padStart(2,'0')}`:'¡TIEMPO!';b.lastChild.textContent=`Dibujo ${num}`};
   async function juega(j){J=j;try{for(const[k,v]of JSON.parse(guarda('dl_aciertos')||'{}').nv||[])if(Date.now()-JSON.parse(guarda('dl_aciertos')).t<27e5)NV.set(k,v)}catch{}
     $('tiempo').hidden=true;let solo=0,nSolo=0,nP=0,avF=0;setInterval(()=>{if(NV.size)guarda('dl_aciertos',JSON.stringify({t:Date.now(),nv:[...NV].slice(-80)}));for(const g of[...G.values()])if(g.v=='flota'&&ahora()-g.visto>36e4)fuera(g.id)},5000);
-    for(;;){const d=sig();num++;cuentaD('hechos');act={d,ok:[],p:d.p};carga('a_'+d.id);trocea(d);nivel=0;fase='dibuja';ini=ahora();fin=ini+DURA*1000;tPista=ini;solo=ini+(num>1?5000:0);hasta=0;pone=null;base();reloj();habla(num>1?uni(['p_va0','p_va1','p_va2','p_va3']):'p_hola',1);gesto();let u=6,ult=ini;
+    for(;;){const d=sig();num++;cuentaD('hechos');act={d,ok:[],p:d.p};carga('a_'+d.id);trocea(d);nivel=0;fase='dibuja';ini=ahora();const dura=num<=NRAP?RAPIDO:DURA;fin=ini+dura*1000;if(num==1)av=.12;tPista=ini;solo=ini+(num>1?5000:0);hasta=0;pone=null;base();reloj();habla(num>1?uni(['p_va0','p_va1','p_va2','p_va3']):'p_hola',1);gesto();let u=6,ult=ini;
       while(ahora()<fin){await espera(.1);const t=ahora(),dt=t-ult,q=(fin-t)/1000;ult=t;av=Math.min(1,av+(1-av)*dt/Math.max(300,fin-t-900));if((hasta&&t>hasta||!hasta&&avisos.length)&&!muestra()){hasta=0;pone=null;base()}reloj();
         if(!enFiesta())avF=0;else if(!avF){avF=1;avisa('fiesta','¡FIESTA! Lo habéis conseguido','Cada acierto vale doble',3.4)}
-        if(!act.ok.length&&nivel<(DURA-q>32?3:DURA-q>24?2:DURA-q>13?1:0)){const n=nivel;if(pistaMas()){if(n<2)habla(n?'p_letras':'p_pista')}}
+        if(!act.ok.length&&nivel<(q<dura*.2?3:q<dura*.42?2:q<dura*.68?1:0)){const n=nivel;if(pistaMas()){if(n<2)habla(n?'p_letras':'p_pista')}}
         const c=Math.ceil(q);if(c<u&&c>0&&c<6){if(u==6)habla('p_fin');u=c;nota(700,0,.09,.1,'square')}
         if(t-ultCom>11000&&t-solo>8000&&q>7&&!hasta){solo=t;const s=nSolo++;if(s%2){habla('p_solo'+(s>>1)%5);gesto();const r=(s>>1)%5;if(r==2)avisa('anima','Escribe un color','¡y pinto con él!',3);if(r==3)avisa('anima','Croqueta, de la pandilla, dice','¡Es una croqueta!',3)}else{const i=nP++%3,g=PANDI[i],f=J.pandi[i];g.feliz=1;setTimeout(()=>g.feliz=0,2600);nota(520,0,.1,.06,'sine',700);avisa('anima',`${g.n}, de la pandilla, dice`,f[Math.floor(Math.random()*f.length)],2.8)}}}
       av=1;fase='final';act.fin=ahora();reloj();aviva(d);revelado();gesto();temblorcito();const s=habla('a_'+d.id,1);fuegos(act.ok.length?5:2);[523,659,784,1047].forEach((f,i)=>nota(f,i*.09,.22,.11));suelta(A0.x,A0.y,A0.z+1,act.ok.length?90:40,7,FIESTA,6);for(const g of PANDI)g.feliz=1;
       await espera(FINAL);await s;for(const g of PANDI)g.feliz=0;vivo.lib();mini={c:vivo.c,d,ok:act.ok};vivo=null;viejos.unshift(act);viejos.length=Math.min(viejos.length,3)}}
   const temblorcito=()=>nota(90,0,.4,.16,'sine',45);
   let par=0;
-  return{juega,mensaje,cuadro(now){mueveVivo(now);if(++par%2)pintaHoja(now/1000)},get palabra(){return act?.d.w||''}}}
+  return{juega,mensaje,nuevo(){num=0;viejos.length=0},cuadro(now){mueveVivo(now);if(++par%2)pintaHoja(now/1000)},get palabra(){return act?.d.w||''}}}

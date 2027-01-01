@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {persona,lolo,cohete,DISFRAZ,une,caja,cil,bola,mat} from './munecos.js?v=16';
 import {fiesta} from './fiesta.js';
+import {creaDibuja} from './dibuja.js?v=17';
 import {PLANETAS,espacio} from './planetas.js?v=16';
 const $=i=>document.getElementById(i),quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // ---- Ajustes que se pueden tocar
@@ -55,7 +56,7 @@ const FIESTA=['#ffcf1f','#ff4d6d','#22c3ff','#3fdc80','#ffffff'];
 function fuegos(n){for(let i=0;i<n;i++)setTimeout(()=>{const x=(Math.random()<.5?-1:1)*(1.5+Math.random()*3),y=3.6+Math.random()*2.6,c=FIESTA[i%4],a=FIESTA[(i+1)%4];for(let k=0;k<46;k++){const u=Math.random()*2-1,f=Math.random()*6.283,s=Math.sqrt(1-u*u),v=3.4+Math.random()*.8,p=P[ip=(ip+1)%NP];Object.assign(p,{x,y,z:-7,vx:s*Math.cos(f)*v,vy:u*v+1,vz:s*Math.sin(f)*v,t:1.6,g:2.2,r:Math.random()*6});part.setColorAt(ip,new T.Color(k%3?c:a))}part.instanceColor.needsUpdate=true;if(ac){nota(180,0,.35,.1,'sine',55);for(let j=0;j<5;j++)nota(900+Math.random()*900,.12+j*.06,.08,.02)}},i*480)}
 // ---- Energía: la suben los comentarios del público (nunca la pandilla). Al llenarse hay fiesta y todo el que escribe sube.
 const PIDE=[5,7,9,12,15,20];let nivelF=1,energia=0,finF=0,avisaF=0;const enFiesta=()=>performance.now()<finF;
-function pintaE(){const e=$('energia'),f=enFiesta();e.classList.toggle('llena',f);e.firstChild.style.transform=`scaleX(${f?1:energia/PIDE[Math.min(nivelF,PIDE.length)-1]})`;const q=PIDE[Math.min(nivelF,PIDE.length)-1]-energia;e.lastChild.textContent=f?'¡FIESTA! Escribe y subes seguro':`Fiesta ${nivelF}: ${q==1?'falta 1 comentario':`faltan ${q} comentarios`}`}
+function pintaE(){const e=$('energia'),f=enFiesta();e.classList.toggle('llena',f);e.firstChild.style.transform=`scaleX(${f?1:energia/PIDE[Math.min(nivelF,PIDE.length)-1]})`;const q=PIDE[Math.min(nivelF,PIDE.length)-1]-energia;e.lastChild.textContent=f?modo=='dibuja'?'¡FIESTA! Cada acierto vale doble':'¡FIESTA! Escribe y subes seguro':`Fiesta ${nivelF}: ${q==1?'falta 1 comentario':`faltan ${q} comentarios`}`}
 function suma(){if(enFiesta())return;if(++energia>=PIDE[Math.min(nivelF,PIDE.length)-1]){energia=0;nivelF++;finF=performance.now()+20000;avisaF=1;gesto=1;fuegos(7);[523,659,784,1047,1319].forEach((f,i)=>nota(f,i*.1,.25,.1));setTimeout(pintaE,20100)}pintaE()}
 // ---- Sonido
 let ac,an,volMusica,fuente;const buf={},nivel=new Uint8Array(256);
@@ -67,7 +68,7 @@ const cargas=[];function carga3(t){const c=document.createElement('canvas');c.wi
 function sueltaCarga(z){z.a=z.o.position.toArray();z.b=[CX,2.6,.1];z.k=0;z.d=.8;z.fin=1;z.cae=0}
 function mueveCargas(dt){for(let i=cargas.length;i--;){const z=cargas[i];if(z.k>=1)continue;z.k=Math.min(1,z.k+dt/z.d);const k=z.cae?z.k*z.k:z.k;z.o.position.set(z.a[0]+(z.b[0]-z.a[0])*k,z.a[1]+(z.b[1]-z.a[1])*k+(z.cae?0:Math.sin(k*Math.PI)*1.8),z.a[2]+(z.b[2]-z.a[2])*k);z.o.rotation.set(0,z.cae?(1-k)*3:k*5,0);if(z.fin)z.o.scale.setScalar(1-k*.75);if(z.k>=1){if(z.cae){nota(120,0,.25,.16,'sine',50);suelta(z.b[0],.2,z.b[2],14,4,['#ffe9c4','#d99a4e'],3)}else{S.remove(z.o);z.o.material.map.dispose();z.o.material.dispose();z.o.geometry.dispose();cargas.splice(i,1)}}}}
 let voces,voces2;   // voces.json: cada frase en MP3, en base64
-async function carga(id){if(!buf[id])buf[id]=(voces??=fetch('voces.json?v=16').then(r=>r.json())).then(async v=>v[id]?v:await(voces2??=fetch('voces_dato.json?v=15').then(r=>r.json()))).then(v=>ac.decodeAudioData(Uint8Array.from(atob(v[id]),c=>c.charCodeAt(0)).buffer)).catch(()=>{buf[id]=null});return buf[id]}
+async function carga(id){if(!buf[id])buf[id]=(voces??=fetch(modo=='dibuja'?'voces_dibuja.json?v=17':'voces.json?v=16').then(r=>r.json())).then(async v=>v[id]?v:await(voces2??=fetch('voces_dato.json?v=15').then(r=>r.json()))).then(v=>ac.decodeAudioData(Uint8Array.from(atob(v[id]),c=>c.charCodeAt(0)).buffer)).catch(()=>{buf[id]=null});return buf[id]}
 async function di(id){const b=await carga(id);try{fuente?.stop()}catch{}if(!b)return 2.5;fuente=ac.createBufferSource();fuente.buffer=b;fuente.connect(an);fuente.start();return b.duration}
 function nota(f,t=0,d=.12,g=.12,tipo='triangle',f2=f){const o=ac.createOscillator(),a=ac.createGain(),t0=ac.currentTime+t;o.type=tipo;o.frequency.setValueAtTime(f,t0);o.frequency.exponentialRampToValueAtTime(f2,t0+d);a.gain.setValueAtTime(g,t0);a.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(a).connect(ac.destination);o.start(t0);o.stop(t0+d)}
 function chof(){const n=ac.sampleRate*.35,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**2;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=1400;g.gain.value=.22;s.connect(f).connect(g).connect(ac.destination);s.start()}
@@ -86,7 +87,7 @@ function coloca(){if(modo!='dato')return cola2();for(const v of[1,0,null]){const
   l.forEach((g,i)=>{const f=Math.floor(i/col),enf=Math.min(col,n-f*col),x=(v===null?0:v?-1.75:1.75)+(i%col-(enf-1)/2)*sep,z=(v===null?-2.75:0)+(f-(filas-1)/2)*sz,y=v===null?.35:0;
     g.e=Math.min(1,sep/.78);if(!g.b||Math.hypot(g.b[0]-x,g.b[1]-y,g.b[2]-z)>.02)salta(g,x,y,z)})}
   $('v1').lastChild.textContent=cuenta(1);$('v0').lastChild.textContent=cuenta(0)}
-function cola2(){const l=[...G.values()].filter(g=>g.v===null&&!g.cae).sort((a,b)=>a.orden-b.orden),col=7,sep=.68;
+function cola2(){if(modo=='dibuja')return;const l=[...G.values()].filter(g=>g.v===null&&!g.cae).sort((a,b)=>a.orden-b.orden),col=7,sep=.68;
   l.forEach((g,i)=>{const f=Math.floor(i/col),x=.75-(i%col)*sep,z=-2.35-f*.5,y=.35;g.e=.86;if(!g.b||Math.hypot(g.b[0]-x,g.b[1]-y,g.b[2]-z)>.02)salta(g,x,y,z,.4)})}
 // ---- Quien escribe se queda en juego: tras su turno, el muñeco espera en un flotador con su nombre y sube de rango cada vez que vuelve.
 const RANGOS=['Grumete','Cadete','Piloto','Capitán','Comandante','Leyenda'],NV=new Map(),FLOTA=360000;const rango=n=>RANGOS[Math.min(n,RANGOS.length)-1];
@@ -94,7 +95,7 @@ function renombra(g){S.remove(g.r);g.r.material.map.dispose();g.r.material.dispo
 function asciende(g){NV.set(g.id,(NV.get(g.id)||0)+1);renombra(g);tablaN()}
 function tablaN(){const l=[...G.values()].filter(g=>NV.get(g.id)>0).sort((a,b)=>NV.get(b.id)-NV.get(a.id)).slice(0,3);$('top').hidden=modo=='dato'||!l.length;$('top').replaceChildren(...l.map(g=>{const p=document.createElement('p'),b=document.createElement('b');b.textContent=g.n;p.append(b,` ${rango(NV.get(g.id))} ★${NV.get(g.id)}`);return p}))}
 function aFlota(g,t=.9){const l=[...G.values()].filter(x=>x.v=='flota'),ya=new Set(l.map(x=>x.sitio));if(l.length>=8){const v=l.sort((a,b)=>a.visto-b.visto)[0];ya.delete(v.sitio);fuera(v.id)}let i=0;while(ya.has(i))i++;
-  Object.assign(g,{v:'flota',sitio:i,cae:0,dentro:0,feliz:0,e:.92});const m=g.m;m.rotation.set(0,0,0);if(!g.fl||g.fl.parent!==m){g.fl=new T.Mesh(FL[i%FL.length],mat);m.add(g.fl)}if(m.position.y<-1.8)m.position.y=-2.6;const fila=Math.min(2,i>>2);salta(g,[-.62,.62,-1.86,1.86][i%4]*[1,.93,.86][fila],-2.05,(modo=='cohete'?3.95:3.2)+fila*1.25,t)}
+  Object.assign(g,{v:'flota',sitio:i,cae:0,dentro:0,feliz:0,e:.92});const m=g.m;m.rotation.set(0,0,0);if(!g.fl||g.fl.parent!==m){g.fl=new T.Mesh(FL[i%FL.length],mat);m.add(g.fl)}if(m.position.y<-1.8)m.position.y=-2.6;const fila=Math.min(2,i>>2);salta(g,[-.62,.62,-1.86,1.86][i%4]*[1,.93,.86][fila],-2.05,(modo=='hucha'?3.2:3.95)+fila*1.25,t)}
 const FL=[['#ff4d6d','#ffffff'],['#ffcf1f','#ff7a1a'],['#22c3ff','#ffffff']].map(([a,b])=>une([[new T.TorusGeometry(.42,.15,10,28).rotateX(Math.PI/2),a,0,.55,0],...[0,1.57,3.14,4.71].map(q=>[bola(.165,10,8),b,.42*Math.cos(q),.55,.42*Math.sin(q)])]));
 // ---- Destino: gana el planeta que más gente haya escrito desde el último viaje
 const pide1=new Map();let turnoP=0;function destino(){const n={};for(const p of pide1.values())n[p.id]=(n[p.id]||0)+1;return PLANETAS.filter(p=>n[p.id]).sort((a,b)=>n[b.id]-n[a.id])[0]||PLANETAS[[2,1,3,0,5,4,6,7,8][turnoP%9]]}
@@ -109,14 +110,16 @@ function aCasa(g){if(g.dis!=g.d0)viste(g,g.d0);Object.assign(g,{v:'pandi',cae:0,
 const cuenta=v=>{const n=[...G.values()].filter(g=>g.v===v).length;return n==1?'1 voto':n+' votos'};
 let sucio=false;
 let orden=0;
-function comentario({id,nombre:n,texto}){
+let DJ=null;
+function comentario({id,nombre:n,texto,hora}){
   const crudo=String(texto||'').replace(/[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu,' ').trim().slice(0,200),t=limpia(crudo);if(!crudo||fea(t))return;id=String(id||n);n=nombre(n);
   let g=G.get(id);
   if(!g){if(G.size>=MAXIMO+3){const v=[...G].filter(a=>a[1].v===null).sort((a,b)=>a[1].u-b[1].u)[0];if(modo!='dato'||!v||v[1].u>=ronda)return;fuera(v[0])}
     let sem=0;for(const c of id)sem=(sem*31+c.charCodeAt(0))%9973;g={id,n,sem,v:null,racha:0,r:rotulo(n),e:1,orden:orden++};S.add(g.r);if(NV.get(id))renombra(g);viste(g);G.set(id,g);sucio=true;nota(520,0,.1,.05,'sine',880)}
-  g.visto=ultHab=performance.now();if(g.v==='flota'){g.v=null;g.orden=orden++;if(g.fl){g.m.remove(g.fl);g.fl=null}sucio=true}
+  g.visto=ultHab=performance.now();if(g.v==='flota'&&modo!='dibuja'){g.v=null;g.orden=orden++;if(g.fl){g.m.remove(g.fl);g.fl=null}sucio=true}
   g.u=ronda;g.texto=crudo;if(modo!='hucha')suma();suelta(g.m.position.x,Math.max(.6,g.m.position.y+1.4),g.m.position.z,10,3.4,FIESTA,4);
   const d=Object.keys(DISFRAZ).find(k=>DISFRAZ[k].test(t));
+  if(modo=='dibuja')return DJ?.mensaje(g,crudo,t,hora);
   if(modo=='hucha'){g.num=numero(t);if(g.v!=='turno'&&!g.cae)globo(g,crudo);return}
   if(modo=='cohete'){const q=g.cola||=[];const p=PLANETAS.find(p=>p.re.test(t));if(p)pide1.set(id,p);q.push({texto:crudo,cosa:d,pl:p,resp:RESP.find(x=>x[1].test(t))});if(q.length>6)q.shift();(g.dichos||=new Set).add(t);if(g.v!=='turno'&&!g.cae)globo(g,crudo);linea(n,crudo);return}
   const voto=/^(1+|v|verdad(ero)?|dato|es (un )?dato|true)(?!\S)/.test(t)?1:/^(2+|m|mentira|falso|es mentira|false)(?!\S)/.test(t)?0:null;
@@ -129,13 +132,14 @@ function muta(g,d){if(d==g.dis)return;viste(g,d);const p=g.m.position;suelta(p.x
 const globos=[];
 function globo(g,t,s=6){quita(g);const d=document.createElement('div');d.className='globo';d.textContent=t;$('globos').append(d);g.g=d;g.gf=performance.now()+s*1000;globos.push(g);while(globos.length>(modo=='dato'?3:2))quita(globos[0])}
 function quita(g){g.g?.remove();g.g=null;const i=globos.indexOf(g);if(i>=0)globos.splice(i,1)}
-function mueveGlobos(now){const ya=[];const b=$('marco').clientWidth,h=$('marco').clientHeight;for(const g of[...globos]){if(now>g.gf||!G.has(g.id)){quita(g);continue}const p=g.r.position;V.set(p.x,p.y+.2,p.z).project(C);const w=g.g.offsetWidth/2+6,a=g.g.offsetHeight,x=Math.max(w,Math.min(b-w,(V.x+1)/2*b));let y=(1-V.y)/2*h;for(const q of ya)if(Math.abs(q.x-x)<q.w+w&&y>q.y-q.a&&y-a<q.y)y=q.y-q.a-5;ya.push({x,y,w,a});g.g.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`}}
+function mueveGlobos(now){const ya=[];const b=$('marco').clientWidth,h=$('marco').clientHeight;for(const g of[...globos]){if(now>g.gf||!G.has(g.id)){quita(g);continue}const p=g.r.position;V.set(p.x,p.y+.2,p.z).project(C);const w=g.g.offsetWidth/2+6,a=g.g.offsetHeight,x=Math.max(w,Math.min(b-w,(V.x+1)/2*b));let y=(1-V.y)/2*h;for(const q of ya)if(Math.abs(q.x-x)<q.w+w&&y>q.y-q.a&&y-a<q.y)y=q.y-q.a-5;if(modo=='dibuja'&&g.v=='flota'&&g.k>=1&&y-a<b*1.31){if(ya.length&&globos.length>1&&y<(1-V.y)/2*h-2){quita(g);continue}y=b*1.31+a}ya.push({x,y,w,a});g.g.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`}}
 function linea(n,t){const p=document.createElement('p'),b=document.createElement('b');b.textContent=n+' ';p.append(b,t);$('feed').append(p);while($('feed').children.length>3)$('feed').firstChild.remove()}
 // ---- Rondas
 // Cartel que enseña palabras que hacen algo. Se va turnando para que siempre haya una idea fácil de escribir.
 const PRUEBA=['Júpiter','pizza','Saturno','pirata','gato','robot','tortilla','fantasma','Marte','rey','marciano','cactus','astronauta','bruja','payaso','regalo'];
 const PIDO=[['taco','Escríbelo y lo eres'],['Saturno','Escríbelo y vamos'],['perro','Escríbelo y lo eres'],['hola','Escríbelo y subes'],['dinosaurio','Escríbelo y lo eres'],['Marte','Escríbelo y vamos'],['superhéroe','Escríbelo y lo eres'],['lo que sea','Escribe en el chat']];
-function invita(){const e=$('invita');let i=0;const pon=()=>{e.lastChild.textContent=modo=='hucha'?`del 1 al ${HMAX}`:`«${PIDO[i++%PIDO.length][0]}»`;if(modo=='cohete')e.firstChild.textContent=PIDO[(i-1)%PIDO.length][1];e.classList.remove('sale');void e.offsetWidth;e.classList.add('sale')};pon();setInterval(pon,5000)}
+const PIDOD=[['¿qué es?','Escríbelo en el chat'],['«pista»','¿No lo ves? Escribe'],['¿qué es?','Escríbelo en el chat'],['«azul»','Cambia el color'],['¿qué es?','Escríbelo en el chat'],['«comida»','Elige el siguiente']];
+function invita(){const e=$('invita');let i=0;const pon=()=>{if(modo=='dibuja')[e.lastChild.textContent,e.firstChild.textContent]=PIDOD[i++%PIDOD.length];else e.lastChild.textContent=modo=='hucha'?`del 1 al ${HMAX}`:`«${PIDO[i++%PIDO.length][0]}»`;if(modo=='cohete')e.firstChild.textContent=PIDO[(i-1)%PIDO.length][1];e.classList.remove('sale');void e.offsetWidth;e.classList.add('sale')};pon();setInterval(pon,5000)}
 const espera=s=>new Promise(r=>setTimeout(r,s*1000));
 function pinta(c,s,f){$('panel').className='capa '+c;$('sobre').textContent=s;$('frase').textContent=f;$('frase').style.fontSize=f.length>130?'4.3cqw':f.length>70?'5.2cqw':''}
 function tabla(){$('rachas').replaceChildren(...[...G.values()].filter(g=>g.racha>1).sort((a,b)=>b.racha-a.racha).slice(0,3).map(g=>{const s=document.createElement('span');s.textContent=`${g.n}: ${g.racha} seguidas`;return s}))}
@@ -305,11 +309,11 @@ function cuadro(now){
       m.b.forEach((b,i)=>{b.rotation.x=paso?(i?-1:1)*Math.sin(t*16)*.9:Math.sin(t*2+g.sem+i)*.08;b.rotation.z=(i?1:-1)*(g.feliz||fies?2.5+Math.sin(t*7+g.sem)*.25:.1+baila*2)});m.p.forEach((b,i)=>b.rotation.x=paso?(i?1:-1)*Math.sin(t*16)*.8:0)}
     g.r.visible=!g.dentro&&!(g.cae&&p.y<-1.4)&&(G.size<=19||g.u===ronda||g.casa);g.r.position.set(p.x,p.y+(g.dis?2.1:1.75)*g.e,p.z);const e=modo!='dato'&&g.v===null?.56:.55+.45*g.e;g.r.scale.set(1.24*e,.28*e,1)}
   let voz=0;if(an){an.getByteTimeDomainData(nivel);for(const x of nivel)voz=Math.max(voz,Math.abs(x-128)/128)}
-  L.boca.scale.y+=((.25+Math.min(1.2,voz*2.2))-L.boca.scale.y)*.5;L.position.y=.65+baila*1.3+voz*.08;L.rotation.y=Math.sin(t*.8)*.16;L.rotation.z=Math.sin(t*1.6)*.02;gesto=Math.max(0,gesto-dt*.35);
+  L.boca.scale.y+=((.25+Math.min(1.2,voz*2.2))-L.boca.scale.y)*.5;L.position.y=(L.y0??.65)+baila*(L.y0?.5:1.3)+voz*.08;L.rotation.y=Math.sin(t*.8)*.16;L.rotation.z=Math.sin(t*1.6)*.02;gesto=Math.max(0,gesto-dt*.35);
   L.b.forEach((b,i)=>{const s=i?1:-1;b.rotation.z=s*(.18+Math.max(gesto,fies?.95+Math.sin(t*6)*.15:0)*2.3+voz*.7+baila);b.rotation.x=-voz*.8*(i?1:.5)});
   for(let i=0;i<NP;i++){const p=P[i];if(p.t>0){p.t-=dt;p.vy-=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;M.compose(V.set(p.x,p.y,p.z),Q.setFromEuler(E.set(p.r+t*5,t*4,p.r)),W.setScalar(Math.min(1,p.t*2)))}else M.makeScale(0,0,0);part.setMatrixAt(i,M)}part.instanceMatrix.needsUpdate=true;
   if(fase!='espera')$('tiempo').firstChild.style.transform=`scaleX(${fase=='vota'?Math.max(0,(fin-now)/(VOTAR*1000)):0})`;
-  R.render(S,C);
+  DJ?.cuadro(now);R.render(S,C);
 }
 requestAnimationFrame(cuadro);
 // ---- Ensayo: público inventado. Nunca se mezcla con un chat real.
@@ -317,9 +321,9 @@ const BOTS=['Paqui','Iker_07','LolaMix','ElDelQuinto','Croqueta92','Nerea','Tito
 const DICEN=['llevo tortilla','huyo de mi jefe 😅','quiero ir en primera','mi ex vive en la Tierra','porque sí','soy pirata','tengo hambre','¡déjame subir!','quiero ver a mi abuela','no tengo wifi en casa','sé pilotar, creo','me da miedo volar','vengo por el fútbol','hoy es mi cumple 🎂','soy un robot','traigo croquetas para todos','quiero ver Marte','mi gato me ha echado','no he hecho los deberes','me lo merezco','Lolo, guapo','ayer soñé con este cohete','soy la reina de mi barrio','siempre es lunes aquí abajo'];
 let mudo=false;$('callar').onclick=()=>{mudo=!mudo;$('callar').textContent=mudo?'Que vuelva el público':'Probar sin comentarios'};
 function ensayo(){let i=0;const de=a=>a[Math.floor(Math.random()*a.length)];
-  const habla=n=>{if(mudo)return;const x=Math.random();comentario({id:'b'+n,nombre:n,texto:modo=='hucha'?(x<.12?de(DICEN):String(1+Math.floor(Math.random()*Math.min(HMAX,Math.max(4,falta()*1.15))))):modo=='cohete'||x<.18?de(DICEN):x<.6?'1':'2'})};
+  const habla=n=>{if(mudo)return;const x=Math.random();comentario({id:'b'+n,nombre:n,texto:modo=='dibuja'?(x<.3?DJ.palabra:de(['un gato','pizza','¿un pez?','rojo','hola','ni idea','pista','una casa','un sombrero','comida','un dinosaurio'])):modo=='hucha'?(x<.12?de(DICEN):String(1+Math.floor(Math.random()*Math.min(HMAX,Math.max(4,falta()*1.15))))):modo=='cohete'||x<.18?de(DICEN):x<.6?'1':'2'})};
   for(const n of BOTS.slice(0,4))setTimeout(()=>habla(n),500+i++*700);
-  (function sigue(){setTimeout(()=>{const n=de(BOTS);if(modo=='dato'||!G.has('b'+n)&&G.size<9||modo=='hucha'&&G.size<14)habla(n);sigue()},modo!='dato'?1500+Math.random()*2500:350+Math.random()*750)})()}
+  (function sigue(){setTimeout(()=>{const n=de(BOTS);if(modo=='dato'||!G.has('b'+n)&&G.size<9||modo=='hucha'&&G.size<14||modo=='dibuja'&&Math.random()<.5)habla(n);sigue()},modo!='dato'?1500+Math.random()*2500:350+Math.random()*750)})()}
 // ---- Chat real de YouTube, leído desde la propia página (la clave se queda en este navegador)
 const API=new URLSearchParams(location.search).get('prueba')&&location.hostname=='localhost'?'http://localhost:9911':'https://www.googleapis.com/youtube/v3',LEER=5;  // cada lectura gasta 5 de las 10.000 unidades diarias: unas 2 h 45 min
 async function pide(ruta,p){const r=await fetch(`${API}/${ruta}?${new URLSearchParams(p)}`),j=await r.json();if(!r.ok)throw Object.assign(new Error(j.error?.message||r.status),{motivo:j.error?.errors?.[0]?.reason||''});return j}
@@ -331,14 +335,14 @@ async function conecta(enlace,key){
   return{chat,key}}
 async function escucha({chat,key}){const desde=Date.now();
   for(let pag,falla=0;;){try{const j=await pide('liveChat/messages',{part:'snippet,authorDetails',liveChatId:chat,maxResults:200,key,...(pag&&{pageToken:pag})});pag=j.nextPageToken;falla=0;estado('');
-      for(const m of j.items||[])if(m.snippet.displayMessage&&Date.parse(m.snippet.publishedAt)>=desde-5000)comentario({id:'yt:'+m.authorDetails.channelId,nombre:m.authorDetails.displayName.replace(/^@/,''),texto:m.snippet.displayMessage});
+      for(const m of j.items||[])if(m.snippet.displayMessage&&Date.parse(m.snippet.publishedAt)>=desde-5000)comentario({id:'yt:'+m.authorDetails.channelId,nombre:m.authorDetails.displayName.replace(/^@/,''),texto:m.snippet.displayMessage,hora:Date.parse(m.snippet.publishedAt)});
       if(j.offlineAt)return estado('El directo ha terminado');await espera(Math.max(LEER,(j.pollingIntervalMillis||0)/1000))}
     catch(e){if(/quota/i.test(e.motivo))return estado('Se ha gastado el cupo de lecturas de hoy');if(/liveChatEnded|liveChatNotFound/.test(e.motivo))return estado('El chat ha terminado');if(++falla>2)estado('Reconectando con el chat');await espera(Math.min(60,3*2**falla))}}}
 // Abierto desde el panel del iPhone: el panel lee el chat con la autorización que ya tiene, sin clave ni enlace
 let PANEL='';if(location.hostname=='127.0.0.1'||location.hostname=='localhost'){const q=new URLSearchParams(location.search).get('panel');try{if(q)sessionStorage.dl_panel=q;PANEL=q||sessionStorage.dl_panel||''}catch{PANEL=q||''}if(q)history.replaceState(null,'',location.pathname)}
 async function panel(ruta){let r;try{r=await fetch('/api/directo/'+ruta,{headers:{'X-Token':PANEL}})}catch{throw new Error('El panel no responde. Ciérralo y vuelve a abrirlo.')}const j=await r.json();if(!r.ok)throw Object.assign(new Error(j.error=='token'?'El panel se ha reiniciado. Ábrelo otra vez y pulsa «Directo».':j.error),{fin:j.fin||r.status==403});return j}
-async function escuchaPanel(recibe=m=>comentario({id:'yt:'+m.id,nombre:m.nombre,texto:m.texto}),avisa=estado){const desde=Date.now();for(let pag='',falla=0;;){try{const j=await panel('mensajes?pagina='+encodeURIComponent(pag));pag=j.pagina;falla=0;avisa('');
-      for(const m of j.mensajes)if(Date.parse(m.hora)>=desde-5000)recibe({id:m.id,nombre:m.nombre.replace(/^@/,''),texto:m.texto});
+async function escuchaPanel(recibe=m=>comentario({id:'yt:'+m.id,nombre:m.nombre,texto:m.texto,hora:m.hora}),avisa=estado){const desde=Date.now();for(let pag='',falla=0;;){try{const j=await panel('mensajes?pagina='+encodeURIComponent(pag));pag=j.pagina;falla=0;avisa('');
+      for(const m of j.mensajes)if(Date.parse(m.hora)>=desde-5000)recibe({id:m.id,nombre:m.nombre.replace(/^@/,''),texto:m.texto,hora:Date.parse(m.hora)});
       if(j.fin)return avisa('El directo ha terminado');await espera(j.espera)}
     catch(e){if(e.fin)return avisa(e.message);if(++falla>2)avisa('Reconectando con el chat');await espera(Math.min(60,3*2**falla))}}}
 // ---- Directo desde el ordenador (OBS). La primera vez, el panel del iPhone pasa a OBS el permiso de YouTube; desde entonces la
@@ -384,10 +388,10 @@ function resumen(){mideH();guardaD();const e=$('resumen'),n=Object.values(D.gent
   const caen=V.map(([m,x])=>[m,x,Math.min(...V.filter(y=>y[0]>=m&&y[0]<=m+3).map(y=>y[1]))]).filter(c=>c[1]-c[2]>1).sort((a,b)=>(b[1]-b[2])-(a[1]-a[2])).reduce((a,c)=>a.length<3&&a.every(x=>Math.abs(x[0]-c[0])>3)?[...a,c]:a,[]).sort((a,b)=>a[0]-b[0]);
   const cada=[];for(let m=0;m<=(V.at(-1)?.[0]||0);m+=5){const x=V.filter(y=>y[0]>=m&&y[0]<m+5);if(x.length)cada.push(`${m}′ ${Math.max(...x.map(y=>y[1]))}`)}
   const c=Object.entries(D.cosas).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k} ${v}`).join(', '),g=n.sort((a,b)=>b.c-a.c).slice(0,9).map(x=>{const q=Math.round((x.z-x.a)/6e4);return`${x.n} ${x.c} (min ${minD(x.a)}${q?` al ${minD(x.z)}`:''})`}).join(' · ');
-  e.replaceChildren(h,l('Juego',{hucha:'La hucha exacta',cohete:'El cohete de Lolo',dato:'¿Dato o mentira?'}[modo]+`, ${minD(Date.now())} min`),l('Espectadores a la vez',V.length?`máximo ${pico[1]} (min ${pico[0]}), media ${Math.round(V.reduce((a,b)=>a+b[1],0)/V.length)}`:'sin datos'),...(V.length?[l('Máximo cada 5 min',cada.slice(-24).join(' · ')),l('Cuándo se fue la gente',caen.map(x=>`min ${x[0]}, de ${x[1]} a ${x[2]}`).join(' · ')||'sin bajones claros')]:[]),
+  e.replaceChildren(h,l('Juego',{hucha:'La hucha exacta',cohete:'El cohete de Lolo',dato:'¿Dato o mentira?',dibuja:'¿Qué dibuja Lolo?'}[modo]+`, ${minD(Date.now())} min`),l('Espectadores a la vez',V.length?`máximo ${pico[1]} (min ${pico[0]}), media ${Math.round(V.reduce((a,b)=>a+b[1],0)/V.length)}`:'sin datos'),...(V.length?[l('Máximo cada 5 min',cada.slice(-24).join(' · ')),l('Cuándo se fue la gente',caen.map(x=>`min ${x[0]}, de ${x[1]} a ${x[2]}`).join(' · ')||'sin bajones claros')]:[]),
     l('Comentarios sin contar los tuyos',`${D.com} de ${n.length} ${n.length==1?'persona':'personas'}; ${n.filter(x=>x.c>1).length} repitieron`),l('Rato más largo sin comentarios',`${Math.round(D.hueco/6e4)} min, desde el ${D.huecoM}`),
-    ...(modo=='hucha'?[l('Huchas llenas',D.hu.llenas.length+(D.hu.llenas.length?` (de ${D.hu.llenas.slice(-8).join(', ')})`:'')+`. Reventadas: ${D.hu.rotas}. Retos superados: ${D.hu.retos}`)]:modo=='cohete'?[l('Transformaciones',c||'ninguna')]:[]),
-    l('Quién comentó, cuánto y cuándo',g||'nadie'),...(D.feos?[l('Ocultados por el filtro',String(D.feos))]:[]),...(D.sin.length?[l(modo=='cohete'?'Sin transformación':'Otros mensajes',D.sin.slice(modo=='cohete'?-20:-10).join(' · '))]:[]));
+    ...(modo=='hucha'?[l('Huchas llenas',D.hu.llenas.length+(D.hu.llenas.length?` (de ${D.hu.llenas.slice(-8).join(', ')})`:'')+`. Reventadas: ${D.hu.rotas}. Retos superados: ${D.hu.retos}`)]:modo=='dibuja'?[l('Dibujos',`${D.di?.hechos||0}. Aciertos a tiempo: ${D.di?.bien||0}. Aciertos que llegaron con retraso: ${D.di?.tarde||0}`)]:modo=='cohete'?[l('Transformaciones',c||'ninguna')]:[]),
+    l('Quién comentó, cuánto y cuándo',g||'nadie'),...(D.feos?[l('Ocultados por el filtro',String(D.feos))]:[]),...(D.sin.length?[l(modo=='cohete'?'Sin transformación':'Otros mensajes',D.sin.slice(modo=='cohete'||modo=='dibuja'?-20:-10).join(' · '))]:[]));
   const f=document.createElement('p');f.textContent='Haz una captura y pásasela a Claude. Se quita al volver a emitir o con «Actualizar».';e.append(f);e.hidden=false}
 addEventListener('obsStreamingStopped',()=>{if(OBS&&guarda('dl_permiso'))resumen()});
 addEventListener('obsStreamingStarted',()=>{$('resumen').hidden=true;D=VACIO();ultCom=Date.now()});
@@ -400,7 +404,7 @@ async function solo(p){   // busca el directo, lee su chat y, cuando acaba, espe
       estado('Chat conectado');setTimeout(()=>{if($('estado').textContent=='Chat conectado')estado('')},4000);busca=0}
     const j=await yt(p,'liveChat/messages',{part:'snippet,authorDetails',liveChatId:chat,maxResults:200,...(pag&&{pageToken:pag})},5);
     if(falla>2)estado('');pag=j.nextPageToken||'';falla=0;
-    for(const m of j.items||[])if(m.snippet.displayMessage&&Date.parse(m.snippet.publishedAt)>=desde-5000){if(!mia(m.authorDetails))apunta(m.authorDetails.channelId,m.authorDetails.displayName,m.snippet.displayMessage);comentario({id:'yt:'+m.authorDetails.channelId,nombre:m.authorDetails.displayName.replace(/^@/,''),texto:m.snippet.displayMessage})}
+    for(const m of j.items||[])if(m.snippet.displayMessage&&Date.parse(m.snippet.publishedAt)>=desde-5000){if(!mia(m.authorDetails))apunta(m.authorDetails.channelId,m.authorDetails.displayName,m.snippet.displayMessage);comentario({id:'yt:'+m.authorDetails.channelId,nombre:m.authorDetails.displayName.replace(/^@/,''),texto:m.snippet.displayMessage,hora:Date.parse(m.snippet.publishedAt)})}
     if(video&&Date.now()-cuenta>6e4){cuenta=Date.now();yt(p,'videos',{part:'liveStreamingDetails',id:video},1).then(v=>{const n=+v.items?.[0]?.liveStreamingDetails?.concurrentViewers;if(n>=0){D.vistas.push([minD(Date.now()),n]);guardaD()}}).catch(()=>{})}
     if(j.offlineAt)deja()
     await espera(Math.max(LEE,(j.pollingIntervalMillis||0)/1000))}
@@ -445,13 +449,13 @@ async function empieza(real){
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}   // en iPhone, que suene aunque esté en silencio
   if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();an=ac.createAnalyser();an.fftSize=256;an.connect(ac.destination)}ac.resume();filtro=$('filtro').checked;modo=document.querySelector('[name=modo]:checked').value;decorado();document.body.dataset.modo=modo;
   try{let con;if(OBS);else if(real&&PANEL)await panel('conecta');else if(real){const l=$('enlace').value.trim(),k=$('clave').value.trim();con=await conecta(l,k);try{localStorage.dl_enlace=l;localStorage.dl_clave=k}catch{}}
-    const datos=await(await fetch(modo=='dato'?'datos.json?v=15':modo=='hucha'?'hucha.json?v=12':'cohete.json?v=16')).json().catch(()=>{throw new Error('No se ha podido cargar el directo. Recarga la página.')});await document.fonts.load('44px Lilita');
+    const datos=await(await fetch(modo=='dato'?'datos.json?v=15':modo=='hucha'?'hucha.json?v=12':modo=='dibuja'?'dibuja.json?v=17':'cohete.json?v=16')).json().catch(()=>{throw new Error('No se ha podido cargar el directo. Recarga la página.')});await document.fonts.load('44px Lilita');
     if(real)for(const i of['f','ensayo','feed'])$(i).hidden=true;
     $('inicio').hidden=true;$('juego').hidden=false;sacaPandi();pintaE();invita();setInterval(base,230);
     const luz=()=>navigator.wakeLock?.request('screen').catch(()=>{});luz();document.addEventListener('visibilitychange',()=>{if(!document.hidden){luz();ac.resume()}});
-    if(OBS)ordenador().catch(e=>estado(e.message));else if(real&&PANEL)escuchaPanel();else if(real)escucha(con);else ensayo();({cohete:vuelo,hucha,dato:partida})[modo](datos)}
+    if(OBS)ordenador().catch(e=>estado(e.message));else if(real&&PANEL)escuchaPanel();else if(real)escucha(con);else ensayo();if(modo=='dibuja'){DJ=creaDibuja({T,S,L,PANDI,G,$,pinta,nota,di,carga,espera,asciende,NV,aFlota,salta,suelta,fuegos,FIESTA,globo,muta,DISFRAZ,guarda,enFiesta,fuera,cuentaD:k=>{(D.di||={})[k]=(D.di[k]||0)+1;guardaD()},gesto:()=>gesto=1,pon,caja,baraja});DJ.juega(datos)}else({cohete:vuelo,hucha,dato:partida})[modo](datos)}
   catch(e){$('ir').disabled=$('irreal').disabled=false;$('aviso').textContent=e.message}}
 for(const m of document.querySelectorAll('[name=modo]'))m.onchange=()=>{modo=m.value;decorado()};
 $('ir').onclick=()=>empieza(false);$('real').onsubmit=e=>{e.preventDefault();empieza(true)};
 // En OBS (?obs) empieza solo. ?obs=dato abre «¿Dato o mentira?». En un navegador normal, el primer clic activa el sonido.
-if(OBS){const q=new URLSearchParams(location.search).get('obs');if(/^(dato|hucha)$/.test(q))document.querySelector(`[value=${q}]`).checked=true;addEventListener('pointerdown',()=>ac?.resume());empieza(true)}
+if(OBS){const q=new URLSearchParams(location.search).get('obs');if(/^(dato|hucha|dibuja)$/.test(q))document.querySelector(`[value=${q}]`).checked=true;addEventListener('pointerdown',()=>ac?.resume());empieza(true)}

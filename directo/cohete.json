@@ -14,11 +14,11 @@
   "Hoy te toca nadar."
  ],
  "extra": {
-  "c_hola": "¡Hola! Soy Lolo y este es mi cohete. Escribe lo que quieras en el chat, y yo decido si subes.",
+  "c_hola": "¡Hola! Soy Lolo. Escribe cualquier cosa en el chat, y te subo a mi cohete.",
   "c_llama": "¿Y tú, por qué quieres subir a mi cohete? Escríbelo en el chat.",
   "c_lleno": "¡Cohete lleno! Tres, dos, uno, ¡despegue!",
   "c_fiesta": "Y ahora, ¡fiesta! Escribe lo que quieras, que hoy sube todo el mundo.",
-  "c_vacio": "¡Vaya! No hay nadie a bordo, así que se va la gata Lía de paseo. ¡En el próximo te quiero ver a ti!",
+  "c_vacio": "Nadie a bordo, así que despega la gata Lía. ¡El próximo cohete te espera a ti!",
   "c_destino": "¡Marchando! Tomo nota del destino.",
   "r_sin": "¿Sin cebolla? ¡Al agua ahora mismo!",
   "r_con": "¡Con cebolla! Tú y yo nos vamos a entender.",
@@ -45,7 +45,13 @@
   "v_neptuno": "¡Hemos llegado a Neptuno! Aquí soplan vientos de dos mil kilómetros por hora.",
   "v_pluton": "¡Hemos llegado a Plutón! Tiene una mancha con forma de corazón.",
   "v_urano": "¡Hemos llegado a Urano! Es el planeta que gira tumbado.",
-  "v_mercurio": "¡Hemos llegado a Mercurio! Aquí un año dura ochenta y ocho días."
+  "v_mercurio": "¡Hemos llegado a Mercurio! Aquí un año dura ochenta y ocho días.",
+  "c_vacio1": "Robi se ha pedido la ventanilla. ¡Despegamos! ¿A qué planeta vamos después?",
+  "c_vacio2": "¡Croqueta al espacio! Escribe un planeta y el siguiente viaje es tuyo.",
+  "c_otra": "¿Y ahora qué? Escribe otra cosa, lo que quieras.",
+  "c_carga0": "¡Eso me lo llevo al espacio! Cargado.",
+  "c_carga1": "No sé muy bien qué es, pero al cohete va.",
+  "c_carga2": "¡Qué buena idea! Lo ponemos en la bodega."
  },
  "cosas": {
   "maleta": "una maleta",
@@ -67,7 +73,14 @@
   "robot": "un robot",
   "payaso": "un payaso",
   "piloto": "piloto",
-  "fantasma": "un fantasma"
+  "fantasma": "un fantasma",
+  "taco": "un taco",
+  "cerdo": "un cerdito",
+  "perro": "un perrito",
+  "montana": "una montaña",
+  "luchador": "un superluchador",
+  "dinosaurio": "un dinosaurio",
+  "hamburguesa": "una hamburguesa"
  },
  "anima": [
   {
@@ -127,6 +140,26 @@
    "d": "",
    "t": "«porque sí»",
    "s": "Y si no me convences, pasa esto"
+  },
+  {
+   "d": "taco",
+   "t": "«taco»",
+   "s": "Si escribes taco, pasa esto"
+  },
+  {
+   "d": "dinosaurio",
+   "t": "«dinosaurio»",
+   "s": "Escribe dinosaurio y te salen dientes"
+  },
+  {
+   "d": "montana",
+   "t": "«montaña»",
+   "s": "Escribe montaña y creces un poquito"
+  },
+  {
+   "d": "luchador",
+   "t": "«superhéroe»",
+   "s": "Escribe superhéroe y te pongo la máscara"
   }
  ],
  "pocos": "¡No esperamos más! Despegamos con los que estamos.",

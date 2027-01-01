@@ -4,7 +4,7 @@ export const PLANETAS=[
  {id:'luna',n:'la Luna',re:/\bluna\b|\bmoon\b/,d:'Aquí pesas seis veces menos',c:['#d9d9e3','#b4b4c4','#8f8fa3'],t:'crater'},
  {id:'marte',n:'Marte',re:/\bmarte\b|\bmars\b/,d:'Aquí las puestas de sol son azules',c:['#e2683c','#c24d28','#f09a63'],t:'crater'},
  {id:'jupiter',n:'Júpiter',re:/jupiter/,d:'Aquí dentro cabrían 1.300 Tierras',c:['#f1d9b5','#c98a55','#e8b98a','#a8623c'],t:'banda',m:'#c8432a'},
- {id:'saturno',n:'Saturno',re:/saturn/,d:'Pesa tan poco para su tamaño que flotaría en el agua',c:['#f3dca2','#dcb974','#f8ebc5'],t:'banda',a:1},
+ {id:'saturno',n:'Saturno',re:/saturn/,d:'Pesa tan poco que flotaría en el agua',c:['#f3dca2','#dcb974','#f8ebc5'],t:'banda',a:1},
  {id:'venus',n:'Venus',re:/venus/,d:'Aquí un día dura más que un año',c:['#f6d27a','#e9a94c','#fbe6ad'],t:'banda'},
  {id:'neptuno',n:'Neptuno',re:/neptun/,d:'Aquí soplan vientos de 2.000 kilómetros por hora',c:['#3b6cf0','#2a4fd0','#6fa0ff'],t:'banda',m:'#1d348f'},
  {id:'pluton',n:'Plutón',re:/pluton|\bpluto\b/,d:'Tiene una mancha con forma de corazón',c:['#cdae8c','#a88462','#e2cbb0'],t:'crater',h:1},

@@ -1,12 +1,12 @@
 import * as T from 'three';
-import {persona,lolo,cohete,DISFRAZ,une,caja,cil,bola,mat} from './munecos.js';
+import {persona,lolo,cohete,DISFRAZ,une,caja,cil,bola,mat} from './munecos.js?v=16';
 import {fiesta} from './fiesta.js';
-import {PLANETAS,espacio} from './planetas.js';
+import {PLANETAS,espacio} from './planetas.js?v=16';
 const $=i=>document.getElementById(i),quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // ---- Ajustes que se pueden tocar
 // 45 s para votar: el chat llega con unos 30 s de retraso. En directo se ignoran los 6 primeros, que son votos de la pregunta anterior.
 const VOTAR=45, MAXIMO=40, AUSENTE=5;   // segundos de votación, muñecos a la vez, rondas sin escribir antes de irse
-const SALE=90,ASIENTOS=8, SUBEN=.62;             // plazas del cohete y parte del público que Lolo deja subir
+const SALE=28,ASIENTOS=8, SUBEN=.85;             // plazas del cohete y parte del público que Lolo deja subir
 // Se puede quitar en la pantalla de inicio: con la casilla marcada, estos mensajes no salen (los demás salen tal cual)
 const FEAS=/\b(put[ao]s?|hij[oa]s? ?de ?put\w*|hijoput\w*|maric[oó]n\w*|gilipoll\w*|cabron\w*|zorras?|subnormal\w*|sudaca\w*|negrat\w*|nazis?|hitler|viola(r|dor|cion)\w*|pollas?|follar\w*|pendej\w*|nigg\w*|fuck\w*|bitch\w*|porno?\w*|suicid\w*)\b|https?:|www\.|\.(com|net)\b|\d{9}/i;
 let filtro=true,modo='cohete';const fea=t=>filtro&&FEAS.test(t);
@@ -59,8 +59,15 @@ function pintaE(){const e=$('energia'),f=enFiesta();e.classList.toggle('llena',f
 function suma(){if(enFiesta())return;if(++energia>=PIDE[Math.min(nivelF,PIDE.length)-1]){energia=0;nivelF++;finF=performance.now()+20000;avisaF=1;gesto=1;fuegos(7);[523,659,784,1047,1319].forEach((f,i)=>nota(f,i*.1,.25,.1));setTimeout(pintaE,20100)}pintaE()}
 // ---- Sonido
 let ac,an,volMusica,fuente;const buf={},nivel=new Uint8Array(256);
+// Carga: lo que escriba cualquiera y no tenga disfraz cae al escenario en una caja con sus palabras y sube con él
+const cargas=[];function carga3(t){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#d99a4e';x.fillRect(0,0,256,256);x.fillStyle='#b97a34';for(const y of[62,128,194])x.fillRect(0,y,256,5);x.strokeStyle='#8a5520';x.lineWidth=20;x.strokeRect(10,10,236,236);x.fillStyle='#fff6df';x.fillRect(22,72,212,112);
+  const p=t.split(/\s+/),l=[''];for(const q of p){if((l.at(-1)+' '+q).trim().length>12&&l.at(-1))l.push('');l[l.length-1]=(l.at(-1)+' '+q).trim()}const v=l.slice(0,3);if(l.length>3)v[2]=v[2].slice(0,11)+'…';x.fillStyle='#1c1446';x.textAlign='center';x.textBaseline='middle';const a=v.length==1?64:v.length==2?44:32;x.font=`${a}px Lilita,sans-serif`;v.forEach((q,i)=>x.fillText(q,128,130+(i-(v.length-1)/2)*a*1.02,200));
+  const m=new T.CanvasTexture(c);m.colorSpace=T.SRGBColorSpace;const o=new T.Mesh(caja(1.15,1.15,1.15,.06),new T.MeshStandardMaterial({map:m,roughness:.7}));{const u=o.geometry.attributes.uv,g=o.geometry.attributes.position,n=o.geometry.attributes.normal;for(let i=0;i<u.count;i++)u.setXY(i,Math.abs(n.getX(i))>.7?.5-Math.sign(n.getX(i))*g.getZ(i)/1.15:.5+g.getX(i)/1.15,Math.abs(n.getY(i))>.7?.5-g.getZ(i)/1.15:.5+g.getY(i)/1.15)}
+  o.castShadow=true;S.add(o);const z={o,a:[TX+.75,7,.75],b:[TX+.75,.6,.75],k:0,d:.45,cae:1};cargas.push(z);o.position.set(...z.a);return z}
+function sueltaCarga(z){z.a=z.o.position.toArray();z.b=[CX,2.6,.1];z.k=0;z.d=.8;z.fin=1;z.cae=0}
+function mueveCargas(dt){for(let i=cargas.length;i--;){const z=cargas[i];if(z.k>=1)continue;z.k=Math.min(1,z.k+dt/z.d);const k=z.cae?z.k*z.k:z.k;z.o.position.set(z.a[0]+(z.b[0]-z.a[0])*k,z.a[1]+(z.b[1]-z.a[1])*k+(z.cae?0:Math.sin(k*Math.PI)*1.8),z.a[2]+(z.b[2]-z.a[2])*k);z.o.rotation.set(0,z.cae?(1-k)*3:k*5,0);if(z.fin)z.o.scale.setScalar(1-k*.75);if(z.k>=1){if(z.cae){nota(120,0,.25,.16,'sine',50);suelta(z.b[0],.2,z.b[2],14,4,['#ffe9c4','#d99a4e'],3)}else{S.remove(z.o);z.o.material.map.dispose();z.o.material.dispose();z.o.geometry.dispose();cargas.splice(i,1)}}}}
 let voces,voces2;   // voces.json: cada frase en MP3, en base64
-async function carga(id){if(!buf[id])buf[id]=(voces??=fetch('voces.json?v=12').then(r=>r.json())).then(async v=>v[id]?v:await(voces2??=fetch('voces_dato.json?v=15').then(r=>r.json()))).then(v=>ac.decodeAudioData(Uint8Array.from(atob(v[id]),c=>c.charCodeAt(0)).buffer)).catch(()=>{buf[id]=null});return buf[id]}
+async function carga(id){if(!buf[id])buf[id]=(voces??=fetch('voces.json?v=16').then(r=>r.json())).then(async v=>v[id]?v:await(voces2??=fetch('voces_dato.json?v=15').then(r=>r.json()))).then(v=>ac.decodeAudioData(Uint8Array.from(atob(v[id]),c=>c.charCodeAt(0)).buffer)).catch(()=>{buf[id]=null});return buf[id]}
 async function di(id){const b=await carga(id);try{fuente?.stop()}catch{}if(!b)return 2.5;fuente=ac.createBufferSource();fuente.buffer=b;fuente.connect(an);fuente.start();return b.duration}
 function nota(f,t=0,d=.12,g=.12,tipo='triangle',f2=f){const o=ac.createOscillator(),a=ac.createGain(),t0=ac.currentTime+t;o.type=tipo;o.frequency.setValueAtTime(f,t0);o.frequency.exponentialRampToValueAtTime(f2,t0+d);a.gain.setValueAtTime(g,t0);a.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(a).connect(ac.destination);o.start(t0);o.stop(t0+d)}
 function chof(){const n=ac.sampleRate*.35,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**2;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=1400;g.gain.value=.22;s.connect(f).connect(g).connect(ac.destination);s.start()}
@@ -87,7 +94,7 @@ function renombra(g){S.remove(g.r);g.r.material.map.dispose();g.r.material.dispo
 function asciende(g){NV.set(g.id,(NV.get(g.id)||0)+1);renombra(g);tablaN()}
 function tablaN(){const l=[...G.values()].filter(g=>NV.get(g.id)>0).sort((a,b)=>NV.get(b.id)-NV.get(a.id)).slice(0,3);$('top').hidden=modo=='dato'||!l.length;$('top').replaceChildren(...l.map(g=>{const p=document.createElement('p'),b=document.createElement('b');b.textContent=g.n;p.append(b,` ${rango(NV.get(g.id))} ★${NV.get(g.id)}`);return p}))}
 function aFlota(g,t=.9){const l=[...G.values()].filter(x=>x.v=='flota'),ya=new Set(l.map(x=>x.sitio));if(l.length>=8){const v=l.sort((a,b)=>a.visto-b.visto)[0];ya.delete(v.sitio);fuera(v.id)}let i=0;while(ya.has(i))i++;
-  Object.assign(g,{v:'flota',sitio:i,cae:0,dentro:0,feliz:0,e:.92});const m=g.m;m.rotation.set(0,0,0);if(!g.fl||g.fl.parent!==m){g.fl=new T.Mesh(FL[i%FL.length],mat);m.add(g.fl)}if(m.position.y<-1.8)m.position.y=-2.6;const fila=Math.min(2,i>>2);salta(g,[-.62,.62,-1.86,1.86][i%4]*[1,.93,.86][fila],-2.05,3.2+fila*1.25,t)}
+  Object.assign(g,{v:'flota',sitio:i,cae:0,dentro:0,feliz:0,e:.92});const m=g.m;m.rotation.set(0,0,0);if(!g.fl||g.fl.parent!==m){g.fl=new T.Mesh(FL[i%FL.length],mat);m.add(g.fl)}if(m.position.y<-1.8)m.position.y=-2.6;const fila=Math.min(2,i>>2);salta(g,[-.62,.62,-1.86,1.86][i%4]*[1,.93,.86][fila],-2.05,(modo=='cohete'?3.95:3.2)+fila*1.25,t)}
 const FL=[['#ff4d6d','#ffffff'],['#ffcf1f','#ff7a1a'],['#22c3ff','#ffffff']].map(([a,b])=>une([[new T.TorusGeometry(.42,.15,10,28).rotateX(Math.PI/2),a,0,.55,0],...[0,1.57,3.14,4.71].map(q=>[bola(.165,10,8),b,.42*Math.cos(q),.55,.42*Math.sin(q)])]));
 // ---- Destino: gana el planeta que más gente haya escrito desde el último viaje
 const pide1=new Map();let turnoP=0;function destino(){const n={};for(const p of pide1.values())n[p.id]=(n[p.id]||0)+1;return PLANETAS.filter(p=>n[p.id]).sort((a,b)=>n[b.id]-n[a.id])[0]||PLANETAS[[2,1,3,0,5,4,6,7,8][turnoP%9]]}
@@ -109,9 +116,9 @@ function comentario({id,nombre:n,texto}){
     let sem=0;for(const c of id)sem=(sem*31+c.charCodeAt(0))%9973;g={id,n,sem,v:null,racha:0,r:rotulo(n),e:1,orden:orden++};S.add(g.r);if(NV.get(id))renombra(g);viste(g);G.set(id,g);sucio=true;nota(520,0,.1,.05,'sine',880)}
   g.visto=ultHab=performance.now();if(g.v==='flota'){g.v=null;g.orden=orden++;if(g.fl){g.m.remove(g.fl);g.fl=null}sucio=true}
   g.u=ronda;g.texto=crudo;if(modo!='hucha')suma();suelta(g.m.position.x,Math.max(.6,g.m.position.y+1.4),g.m.position.z,10,3.4,FIESTA,4);
-  const d=Object.keys(DISFRAZ).find(k=>DISFRAZ[k].test(t));if(modo=='cohete'){const p=PLANETAS.find(p=>p.re.test(t));g.pl=p;if(p)pide1.set(id,p);g.resp=RESP.find(x=>x[1].test(t))}
+  const d=Object.keys(DISFRAZ).find(k=>DISFRAZ[k].test(t));
   if(modo=='hucha'){g.num=numero(t);if(g.v!=='turno'&&!g.cae)globo(g,crudo);return}
-  if(modo=='cohete'){g.cosa=d;if(g.v!=='turno'&&!g.cae)globo(g,crudo);linea(n,crudo);return}
+  if(modo=='cohete'){const q=g.cola||=[];const p=PLANETAS.find(p=>p.re.test(t));if(p)pide1.set(id,p);q.push({texto:crudo,cosa:d,pl:p,resp:RESP.find(x=>x[1].test(t))});if(q.length>6)q.shift();(g.dichos||=new Set).add(t);if(g.v!=='turno'&&!g.cae)globo(g,crudo);linea(n,crudo);return}
   const voto=/^(1+|v|verdad(ero)?|dato|es (un )?dato|true)(?!\S)/.test(t)?1:/^(2+|m|mentira|falso|es mentira|false)(?!\S)/.test(t)?0:null;
   if(voto!==null&&fase=='vota'&&!(OBS&&fin-performance.now()>(VOTAR-6)*1000)&&g.v!==voto){g.v=voto;sucio=true;nota(voto?660:440,0,.08,.05)}
   if(d&&!g.cae)muta(g,d);
@@ -127,7 +134,8 @@ function linea(n,t){const p=document.createElement('p'),b=document.createElement
 // ---- Rondas
 // Cartel que enseña palabras que hacen algo. Se va turnando para que siempre haya una idea fácil de escribir.
 const PRUEBA=['Júpiter','pizza','Saturno','pirata','gato','robot','tortilla','fantasma','Marte','rey','marciano','cactus','astronauta','bruja','payaso','regalo'];
-function invita(){const e=$('invita');let i=0;const pon=()=>{e.lastChild.textContent=modo=='hucha'?`del 1 al ${HMAX}`:`«${PRUEBA[i++%PRUEBA.length]}»`;e.classList.remove('sale');void e.offsetWidth;e.classList.add('sale')};pon();setInterval(pon,5000)}
+const PIDO=[['taco','Escríbelo y lo eres'],['Saturno','Escríbelo y vamos'],['perro','Escríbelo y lo eres'],['hola','Escríbelo y subes'],['dinosaurio','Escríbelo y lo eres'],['Marte','Escríbelo y vamos'],['superhéroe','Escríbelo y lo eres'],['lo que sea','Escribe en el chat']];
+function invita(){const e=$('invita');let i=0;const pon=()=>{e.lastChild.textContent=modo=='hucha'?`del 1 al ${HMAX}`:`«${PIDO[i++%PIDO.length][0]}»`;if(modo=='cohete')e.firstChild.textContent=PIDO[(i-1)%PIDO.length][1];e.classList.remove('sale');void e.offsetWidth;e.classList.add('sale')};pon();setInterval(pon,5000)}
 const espera=s=>new Promise(r=>setTimeout(r,s*1000));
 function pinta(c,s,f){$('panel').className='capa '+c;$('sobre').textContent=s;$('frase').textContent=f;$('frase').style.fontSize=f.length>130?'4.3cqw':f.length>70?'5.2cqw':''}
 function tabla(){$('rachas').replaceChildren(...[...G.values()].filter(g=>g.racha>1).sort((a,b)=>b.racha-a.racha).slice(0,3).map(g=>{const s=document.createElement('span');s.textContent=`${g.n}: ${g.racha} seguidas`;return s}))}
@@ -153,45 +161,53 @@ async function partida(datos){
     abre=null;for(const g of G.values())g.feliz=0;await espera(.5);
   }}
 // ---- El cohete de Lolo: el público escribe lo que quiere y Lolo decide
-const VOZ={};async function vuelo(J){
-  const uno=a=>{const k=Math.floor(Math.random()*J[a].length);return VOZ[a]===k?(VOZ[a]=(k+1)%J[a].length):(VOZ[a]=k)};let bordo=[],no=0,quieto0=performance.now(),seguro=0,turnos=0,ideas=[];
-  const hay=()=>[...G.values()].some(g=>g.v===null&&!g.cae),pausa=async s=>{const f=performance.now()+s*1000;while(performance.now()<f&&!hay())await espera(.1)};
+let rumbo=null;const VOZ={};async function vuelo(J){
+  const uno=a=>{const k=Math.floor(Math.random()*J[a].length);return VOZ[a]===k?(VOZ[a]=(k+1)%J[a].length):(VOZ[a]=k)};let ya=0,nViaje=0,ult=null,nOtra=0,bordo=[],no=0,quieto0=performance.now(),seguro=0,turnos=0,ideas=[];
+  const toca=g=>!g.cae&&(g.v===null||(g.v=='bordo'&&performance.now()<sale-4000||g.v=='flota')&&g.cola?.length),hay=()=>[...G.values()].some(toca),pausa=async s=>{const f=performance.now()+s*1000;while(performance.now()<f&&!hay())await espera(.1)};
+  // quien vuelve a escribir sale del cohete o del agua para su siguiente turno
+  const despierta=()=>{for(const g of G.values())if(g.v!==null&&!g.casa&&toca(g)&&!(g.v=='bordo'&&performance.now()>sale-4000)){const i=bordo.indexOf(g);if(i>=0){bordo.splice(i,1);g.dentro=0}if(g.fl){g.m.remove(g.fl);g.fl=null}g.v=null;g.orden=orden++;sucio=true}};
   let sale=performance.now()+SALE*1000,volando=0;const funde=async v=>{$('fundido').classList.toggle('si',v);await espera(.5)};
-  const despega=async()=>{const lleno=bordo.length>=ASIENTOS,solo=!bordo.length,gata=PANDI[2],p=destino();volando=1;carga('v_'+p.id);
-      if(solo){salta(gata,CX,1.6,.1,.8);gata.v='demo';pinta('anima','Nadie a bordo',`La gata Lía se va a ${p.n}`)}else pinta('cambia',`¡Rumbo a ${p.n}!`,bordo.map(x=>x.n).join(', '));
-      temblor=2.6;const s=await di(solo?'c_vacio':lleno?'c_lleno':'c_pocos');await espera(solo?Math.max(1,s*.7):s);if(solo)gata.dentro=1;
+  const despega=async()=>{const lleno=bordo.length>=ASIENTOS,solo=!bordo.length,iv=nViaje++%3,gata=PANDI[2-iv],p=destino();volando=1;pide1.clear();rumbo=p;carga('v_'+p.id);
+      if(solo){salta(gata,CX,1.6,.1,.8);gata.v='demo';pinta('anima','Nadie a bordo',`${['La gata Lía','Robi','Croqueta'][iv]} se va a ${p.n}`)}else pinta('cambia',`¡Rumbo a ${p.n}!`,bordo.length>2?`${bordo[0].n} y ${bordo.length-1} más`:bordo.map(x=>x.n).join(' y '));
+      temblor=2.6;const s=await di(solo?'c_vacio'+(iv||''):lleno?'c_lleno':'c_pocos');await espera(solo?Math.max(1,s*.7):s);if(solo)gata.dentro=1;
       temblor=1.5;sube=1;for(let i=0;i<14;i++)nota(70+i*14,i*.16,.25,.14,'sawtooth');await espera(2.1);await funde(true);
       const van=(solo?[gata]:bordo).filter(x=>G.get(x.id)===x),ancho=Math.min(4.4,(van.length-1)*1.4);sube=0;enEsp=1;ESP.entra(p);
       van.forEach((x,i)=>{x.dentro=0;x.v='viaje';x.feliz=1;x.e=van.length>4?.85:1.1;const c=[-ancho/2+(van.length>1?i*ancho/(van.length-1):0)+(van.length<3?.9:0),YE-2+(i%2)*.9,1.2];x.m.position.set(c[0],c[1]-6,c[2]);salta(x,...c,1.1)});
-      pinta('si',`¡Hemos llegado a ${p.n}!`,p.d);await funde(false);const v=await di('v_'+p.id);await espera(Math.max(6.5,v+1.6));await funde(true);
-      enEsp=0;ESP.sale();turnoP++;pide1.clear();for(const x of van)if(G.get(x.id)===x){x.dentro=0;x.m.position.set(CX-1+Math.random()*2,8,1);if(x.casa)aCasa(x);else aFlota(x,2.2)}
-      bordo=[];K.position.set(CX,9,.1);baja=1;pinta('','¿A qué planeta vamos ahora?','Escribe su nombre en el chat');sale=performance.now()+SALE*1000;volando=0;marca();await funde(false);await espera(2.6)};
+      pinta('si',`¡Hemos llegado a ${p.n}!`,p.d);await funde(false);const v=await di('v_'+p.id);for(let i=0;i<5;i++)setTimeout(()=>{if(enEsp)for(let k=0;k<3;k++)suelta((Math.random()-.5)*7,YE+5+Math.random()*3,-2,7,1.2,['#ffffff','#ffe27a','#9be7ff'],-3,1)},i*1100);const fv=performance.now()+Math.max(5,v+.7)*1000;while(performance.now()<fv){const x=van.find(x=>x.cola?.some(c=>c.cosa&&c.cosa!=x.dis));if(!x){await espera(.15);continue}
+        const c=x.cola.find(c=>c.cosa&&c.cosa!=x.dis);x.cola.splice(x.cola.indexOf(c),1);muta(x,c.cosa);x.e=1.1;asciende(x);pinta('cambia',`${x.n}, ¡ahora eres ${J.cosas[c.cosa]}!`,c.texto);await espera(Math.max(2,await di('t_'+c.cosa)+.3))}
+      await funde(true);
+      enEsp=0;ESP.sale();turnoP++;rumbo=null;for(const x of van)if(G.get(x.id)===x){x.dentro=0;x.m.position.set(CX-1+Math.random()*2,8,1);if(x.casa)aCasa(x);else aFlota(x,2.2)}
+      bordo=[];K.position.set(CX,9,.1);baja=1;pinta('','¿A qué planeta vamos ahora?','Escribe su nombre en el chat');sale=performance.now()+SALE*1000;volando=0;marca();await funde(false);await pausa(1.6)};
   // Sin comentarios: Lolo pregunta, reta o enseña un ejemplo con alguien de la pandilla. Para en cuanto alguien escribe.
   const anima=async()=>{
-    if(!ideas.length){const e=baraja(J.ejemplos.map((x,i)=>['e'+i,x]));baraja(J.anima.map((x,i)=>['a'+i,x])).forEach((x,i)=>{ideas.push(x);if(i%3==1&&e.length)ideas.push(e.pop())})}
+    if(ult&&performance.now()-ult.t<80000&&nOtra<2&&turnos%2){nOtra++;turnos++;gesto=1;pinta('anima',`${ult.n}, ¿y ahora qué?`,`Escribe «${otra(ult)}» o lo que quieras`);await pausa(await di('c_otra')+4);return}
+    if(!ideas.length){const e=baraja(J.ejemplos.map((x,i)=>['e'+i,x]));baraja(J.anima.map((x,i)=>['a'+i,x])).forEach((x,i)=>{ideas.push(x);if(e.length)ideas.push(e.pop())})}
     const[id,x]=ideas.shift();gesto=1;turnos++;[660,880].forEach((f,i)=>nota(f,i*.1,.12,.07));
-    if(id[0]=='a'){pinta('anima',x.s,x.t);if(x.seguro)seguro=1;await pausa(await di('c_'+id)+(turnos>13?9:4.5));return}
+    if(id[0]=='a'){pinta('anima',x.s,x.t);if(x.seguro)seguro=1;await pausa(await di('c_'+id)+(turnos>13?5:3.5));return}
     const g=PANDI[turnos%3];g.v='demo';g.e=1.2;salta(g,TX,0,0,.7);
     pinta('anima',x.s,x.t);const s=await di('c_'+id);await espera(Math.max(.8,s*.6));
     if(x.d)muta(g,x.d);else{temblor=.5;await espera(.4);abre=2;g.cae=1;g.vy=0;g.k=1;g.giro=4;nota(500,0,.5,.12,'sawtooth',90)}
-    await pausa(2.6);abre=null;aCasa(g);await pausa(3)};
-  const marca=()=>{const q=Math.max(0,Math.ceil((sale-performance.now())/1000));$('bordo').firstChild.textContent=volando?'¡DESPEGUE!':`SALE EN ${Math.floor(q/60)}:${String(q%60).padStart(2,'0')}`;$('bordo').lastChild.textContent=`${bordo.length} de ${ASIENTOS} · a ${destino().n}`};marca();setInterval(()=>{marca();for(const g of[...G.values()])if(g.v=='flota'&&performance.now()-g.visto>FLOTA)fuera(g.id)},500);$('tiempo').hidden=true;
-  const llama=()=>pinta('','Escribe lo que quieras en el chat','¿Por qué quieres subir al cohete?');llama();gesto=1;await espera(await di('c_hola')+.2);
+    await pausa(2.2);abre=null;aCasa(g);await pausa(1.2)};
+  const PROP=['taco','Saturno','dinosaurio','perro','superhéroe','Neptuno','hamburguesa','montaña','pirata','cerdito','Plutón','fantasma'],hechas=new Map(),otra=g=>{let h=hechas.get(g.id)||0;const x=G.get(g.id);for(let i=0;i<PROP.length;i++,h++){const p=limpia(PROP[h%PROP.length]);if(!x?.dichos?.has(p)&&!DISFRAZ[x?.dis]?.test(p))break}hechas.set(g.id,h+1);return PROP[h%PROP.length]};
+  const marca=()=>{const q=Math.max(0,Math.ceil((sale-performance.now())/1000));$('bordo').firstChild.textContent=volando?'¡DESPEGUE!':q?`SALE EN ${Math.floor(q/60)}:${String(q%60).padStart(2,'0')}`:'¡NOS VAMOS!';$('bordo').lastChild.textContent=`${bordo.length} de ${ASIENTOS} · a ${(rumbo||destino()).n}`};marca();setInterval(()=>{marca();for(const g of[...G.values()])if(g.v=='flota'&&performance.now()-g.visto>FLOTA)fuera(g.id)},500);$('tiempo').hidden=true;
+  const llama=()=>pinta('','Escribe cualquier cosa en el chat','¡Y te subo al cohete!');llama();gesto=1;await espera(await di('c_hola')+.2);
   for(;;){ronda++;if(avisaF){avisaF=0;if(enFiesta()){pinta('fiesta','¡Lo habéis conseguido!','¡FIESTA! Todo el que escriba, sube');await espera(await di('c_fiesta')+.2)}}
-    if(bordo.length>=ASIENTOS||performance.now()>sale){await despega();quieto0=performance.now();continue}
-    const lista=[...G.values()].filter(g=>g.v===null&&!g.cae).sort((a,b)=>a.orden-b.orden),g=lista[0];
+    const q0=performance.now();if(bordo.length>=ASIENTOS||q0>sale&&(!hay()||ya||q0>sale+40000)){ya=0;await despega();quieto0=performance.now();continue}
+    despierta();const lista=[...G.values()].filter(g=>g.v===null&&!g.cae).sort((a,b)=>a.orden-b.orden),g=lista[0];
     if(!g){if(performance.now()-quieto0<3000)await pausa(.5);else await anima();continue}
-    const prisa=lista.length>8?.6:1;g.v='turno';quita(g);g.e=1.25;salta(g,TX,0,0,.55);sucio=true;nota(440,0,.12,.06,'sine',700);
+    const it=g.cola?.shift();if(!it){aFlota(g);continue}g.texto=it.texto;g.cosa=it.cosa;g.pl=it.pl;g.resp=it.resp;const mas=()=>g.cola.length&&performance.now()<sale+2000,prisa=lista.length>8||mas()?.6:1;g.v='turno';quita(g);g.e=1.25;salta(g,TX,0,0,.55);sucio=true;nota(440,0,.12,.06,'sine',700);
     const texto=g.texto;pinta('',g.n,texto);await espera((1.3+Math.min(2.2,texto.length*.025))*prisa+.3);
-    if(g.cosa&&g.cosa!=g.dis){muta(g,g.cosa);pinta('cambia',`¡Ahora eres ${J.cosas[g.cosa]}!`,texto);await espera(Math.max(1.5,await di('t_'+g.cosa)+.25))}
-    if(g.pl){pinta('cambia',`${g.n} elige destino`,`¡Quiere ir a ${g.pl.n}!`);await espera(await di('c_destino')+.3)}
-    let rp=g.resp;if(rp&&(!rp[2]&&(seguro||enFiesta()||g.pl||no>=2)))rp=null;
-    const si=rp?rp[2]:seguro||enFiesta()||g.pl||no>=2||Math.random()<(g.dis?.8:SUBEN);
-    seguro=0;if(si){no=0;const k=uno('sube');pinta('si',rp?J.extra[rp[0]]:J.sube[k],texto);g.feliz=1;suelta(TX,1.5,0,34,4,FIESTA,6);[523,784,1047].forEach((f,i)=>nota(f,i*.07,.16,.09));gesto=1;const s=await di(rp?rp[0]:'sube'+k);await espera(.55);
-      g.feliz=0;g.v='bordo';salta(g,CX,1.6,.1,.75);bordo.push(g);await espera(.75);g.dentro=1;marca();nota(900,0,.1,.1,'square');bote=1;await espera(Math.max(.3,(s-1.2)*prisa))}
-    else{no++;const k=uno('agua');pinta('no',rp?J.extra[rp[0]]:J.agua[k],texto);temblor=.7;const s=await di(rp?rp[0]:'agua'+k);await espera(.7);abre=2;g.cae=1;g.vy=0;g.k=1;g.giro=(Math.random()-.5)*7;nota(500,0,.5,.12,'sawtooth',90);await espera(Math.max(1.5,s-.7)*prisa+.2);abre=null;if(G.get(g.id)===g)aFlota(g);await espera(.3)}
-    asciende(g);const nv=NV.get(g.id);if(lista.length<4){pinta('rango',`${g.n}, ya eres ${rango(nv)} ★${nv}`,nv<RANGOS.length?`Escribe otra vez y serás ${rango(nv+1)}`:'¡Leyenda del cohete!');nota(660,0,.1,.08);nota(990,.1,.18,.08);await espera(1.9)}
-    quieto0=performance.now();
+    if(g.cosa&&g.cosa!=g.dis){muta(g,g.cosa);pinta('cambia',`${g.n}, ¡ahora eres ${J.cosas[g.cosa]}!`,texto);await espera(Math.max(1.5,await di('t_'+g.cosa)+.25))}
+    let cj=null;if(!(g.cosa)&&!g.pl&&(!g.resp||g.resp[0]=='r_cosa')){g.resp=null;const k=turnos++%3;cj=carga3(texto.slice(0,40));await espera(.5);pinta('cambia',`${g.n} trae al cohete`,texto);temblor=.35;await espera(Math.max(1.6,await di('c_carga'+k)+.15))}
+    if(g.pl){pide1.set(g.id,g.pl);pinta('cambia',`${g.n} elige destino`,`¡Quiere ir a ${g.pl.n}!`);await espera(await di('c_destino')+.3)}
+    if(mas()&&(cj||g.cosa||g.pl)){if(cj)sueltaCarga(cj);asciende(g);suelta(TX,1.5,0,20,4,FIESTA,5);await espera(.35);g.v=null;g.orden=orden++;quieto0=performance.now();continue}   // tiene más mensajes: pasa al siguiente sin embarcar todavía
+    let rp=g.resp;if(rp&&(!rp[2]&&(seguro||enFiesta()||g.pl||no>=1))||g.cosa&&rp&&rp[0]!='r_sin'&&rp[0]!='r_con')rp=null;
+    const si=rp?rp[2]:seguro||enFiesta()||g.pl||cj||g.cosa||no>=1||Math.random()<SUBEN;
+    seguro=0;if(si){no=0;const k=uno('sube');pinta('si',`${g.n}: ${rp?J.extra[rp[0]]:J.sube[k]}`,texto);g.feliz=1;suelta(TX,1.5,0,34,4,FIESTA,6);[523,784,1047].forEach((f,i)=>nota(f,i*.07,.16,.09));gesto=1;const s=cj||g.cosa?0:await di(rp?rp[0]:'sube'+k);await espera(.55);
+      g.feliz=0;g.v='bordo';if(cj)sueltaCarga(cj);salta(g,CX,1.6,.1,.75);bordo.push(g);if(performance.now()>sale+2000)ya=1;await espera(.75);g.dentro=1;sale=Math.min(sale,performance.now()+9000);marca();nota(900,0,.1,.1,'square');bote=1;await espera(Math.max(.3,(s-1.2)*prisa))}
+    else{no++;const k=uno('agua');pinta('no',`${g.n}: ${rp?J.extra[rp[0]]:J.agua[k]}`,texto);temblor=.7;const s=await di(rp?rp[0]:'agua'+k);await espera(.7);abre=2;g.cae=1;g.vy=0;g.k=1;g.giro=(Math.random()-.5)*7;nota(500,0,.5,.12,'sawtooth',90);await espera(Math.max(1.5,s-.7)*prisa+.2);abre=null;if(G.get(g.id)===g)aFlota(g);await espera(.3)}
+    asciende(g);const nv=NV.get(g.id);if(lista.length<4&&!hay()){pinta('rango',`${g.n}, ya eres ${rango(nv)} ★${nv}`,nv<RANGOS.length?`Escribe «${otra(g)}» y serás ${rango(nv+1)}`:'¡Leyenda del cohete!');nota(660,0,.1,.08);nota(990,.1,.18,.08);await espera(1.9)}
+    ult={id:g.id,n:g.n,t:performance.now()};nOtra=0;quieto0=performance.now();
   }}
 // ---- La hucha exacta: cada uno echa un número de monedas y hay que llenarla justo. No vale repetir número ni pasarse.
 // La pandilla solo echa monedas si no hay nadie escribiendo, como mucho hasta la mitad, y las retira si estorban a un comentario real.
@@ -269,7 +285,7 @@ addEventListener('resize',mide);mide();
 function cuadro(now){
   requestAnimationFrame(cuadro);const dt=Math.min(.05,(now-ant)/1000),t=now/1000;ant=now;
   mueveGlobos(now);if(sucio&&now-ult>160){sucio=false;ult=now;coloca()}
-  tc+=dt;const osc=quieto?0:1,golpe=Math.max(0,1-(now-bombo)/600),fies=enFiesta();luces(t,dt,fies?1:0,golpe*osc);const baila=osc*(ac?.state=='running'?golpe:.5+.5*Math.sin(t*6.8))*(fies?.3:.1);
+  mueveCargas(dt);tc+=dt;const osc=quieto?0:1,golpe=Math.max(0,1-(now-bombo)/600),fies=enFiesta();luces(t,dt,fies?1:0,golpe*osc);const baila=osc*(ac?.state=='running'?golpe:.5+.5*Math.sin(t*6.8))*(fies?.3:.1);
   if(enEsp){C.position.set(Math.sin(t*.4)*.5*osc,YE+.4,17);C.lookAt(0,YE,0);ESP.cuadro(dt)}else{C.position.set(Math.sin(t*.25)*.35*osc+(temblor>0&&osc?(Math.random()-.5)*.08:0),8.6,16.6);C.lookAt(0,.75,-1.2)}temblor-=dt;
   const w=ag.attributes.position;for(let i=0;i<w.count;i++)w.setY(i,Math.sin(w.getX(i)*1.3+t*1.6)*.07+Math.cos(w.getZ(i)*1.1+t*1.2)*.07);w.needsUpdate=true;
   if(enEsp){K.position.set(-2.5+Math.sin(t*.8)*.15,YE-1.2+Math.sin(t*1.1)*.2,-1.5);K.rotation.z=-.35}else if(K.rotation.z)K.rotation.z=0;
@@ -429,7 +445,7 @@ async function empieza(real){
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}   // en iPhone, que suene aunque esté en silencio
   if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();an=ac.createAnalyser();an.fftSize=256;an.connect(ac.destination)}ac.resume();filtro=$('filtro').checked;modo=document.querySelector('[name=modo]:checked').value;decorado();document.body.dataset.modo=modo;
   try{let con;if(OBS);else if(real&&PANEL)await panel('conecta');else if(real){const l=$('enlace').value.trim(),k=$('clave').value.trim();con=await conecta(l,k);try{localStorage.dl_enlace=l;localStorage.dl_clave=k}catch{}}
-    const datos=await(await fetch(modo=='dato'?'datos.json?v=15':modo=='hucha'?'hucha.json?v=12':'cohete.json?v=12')).json().catch(()=>{throw new Error('No se ha podido cargar el directo. Recarga la página.')});await document.fonts.load('44px Lilita');
+    const datos=await(await fetch(modo=='dato'?'datos.json?v=15':modo=='hucha'?'hucha.json?v=12':'cohete.json?v=16')).json().catch(()=>{throw new Error('No se ha podido cargar el directo. Recarga la página.')});await document.fonts.load('44px Lilita');
     if(real)for(const i of['f','ensayo','feed'])$(i).hidden=true;
     $('inicio').hidden=true;$('juego').hidden=false;sacaPandi();pintaE();invita();setInterval(base,230);
     const luz=()=>navigator.wakeLock?.request('screen').catch(()=>{});luz();document.addEventListener('visibilitychange',()=>{if(!document.hidden){luz();ac.resume()}});

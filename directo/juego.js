@@ -59,8 +59,8 @@ function pintaE(){const e=$('energia'),f=enFiesta();e.classList.toggle('llena',f
 function suma(){if(enFiesta())return;if(++energia>=PIDE[Math.min(nivelF,PIDE.length)-1]){energia=0;nivelF++;finF=performance.now()+20000;avisaF=1;gesto=1;fuegos(7);[523,659,784,1047,1319].forEach((f,i)=>nota(f,i*.1,.25,.1));setTimeout(pintaE,20100)}pintaE()}
 // ---- Sonido
 let ac,an,volMusica,fuente;const buf={},nivel=new Uint8Array(256);
-let voces;   // voces.json: cada frase en MP3, en base64
-async function carga(id){if(!buf[id])buf[id]=(voces??=fetch('voces.json?v=12').then(r=>r.json())).then(v=>ac.decodeAudioData(Uint8Array.from(atob(v[id]),c=>c.charCodeAt(0)).buffer)).catch(()=>{buf[id]=null});return buf[id]}
+let voces,voces2;   // voces.json: cada frase en MP3, en base64
+async function carga(id){if(!buf[id])buf[id]=(voces??=fetch('voces.json?v=12').then(r=>r.json())).then(async v=>v[id]?v:await(voces2??=fetch('voces_dato.json?v=15').then(r=>r.json()))).then(v=>ac.decodeAudioData(Uint8Array.from(atob(v[id]),c=>c.charCodeAt(0)).buffer)).catch(()=>{buf[id]=null});return buf[id]}
 async function di(id){const b=await carga(id);try{fuente?.stop()}catch{}if(!b)return 2.5;fuente=ac.createBufferSource();fuente.buffer=b;fuente.connect(an);fuente.start();return b.duration}
 function nota(f,t=0,d=.12,g=.12,tipo='triangle',f2=f){const o=ac.createOscillator(),a=ac.createGain(),t0=ac.currentTime+t;o.type=tipo;o.frequency.setValueAtTime(f,t0);o.frequency.exponentialRampToValueAtTime(f2,t0+d);a.gain.setValueAtTime(g,t0);a.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(a).connect(ac.destination);o.start(t0);o.stop(t0+d)}
 function chof(){const n=ac.sampleRate*.35,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**2;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=1400;g.gain.value=.22;s.connect(f).connect(g).connect(ac.destination);s.start()}
@@ -135,14 +135,14 @@ function baraja(a){a=[...a];for(let i=a.length;i>1;){const j=Math.floor(Math.ran
 async function partida(datos){
   pinta('','Escribe en el chat','1 si es un dato, 2 si es mentira');gesto=1;await espera(await di('hola')+.3);
   for(;;){
-    if(!cola.length)cola=baraja(datos);
-    act=cola.pop();ronda++;carga(act.id+'_r');
+    if(!cola.length){let ya=[];try{ya=JSON.parse(guarda('dl_dichas')||'[]')}catch{}cola=baraja(datos.filter(d=>!ya.includes(d.id)));if(!cola.length){guarda('dl_dichas','');cola=baraja(datos)}}
+    act=cola.pop();try{guarda('dl_dichas',JSON.stringify([...JSON.parse(guarda('dl_dichas')||'[]'),act.id]))}catch{}ronda++;carga(act.id+'_r');
     for(const[id,g]of[...G]){if(g.casa)continue;if(ronda-g.u>AUSENTE)fuera(id);else{g.v=null;if(g.cae){g.cae=0;g.b=null;g.m.rotation.set(0,0,0);g.m.position.set((Math.random()-.5)*5,-1.9,-4)}}}
-    fase='vota';$('tiempo').hidden=false;fin=performance.now()+VOTAR*1000;coloca();pinta('','Escribe 1 o 2 en el chat',act.t);
+    fase='vota';$('tiempo').hidden=false;fin=performance.now()+VOTAR*1000;coloca();pinta('vota','ESCRIBE 1 O 2 EN EL CHAT',act.t);
     const h=await di(act.id+'_p');
     if(ronda%4==2&&h<9){await espera(h+.6);di('disfraz')}
-    let u=6,dicho=0;while(performance.now()<fin){await espera(.1);const queda=(fin-performance.now())/1000;if(!dicho&&queda<11&&queda>6&&![...G.values()].some(g=>g.v!==null)){dicho=1;gesto=1;$('sobre').textContent='¿Nadie se atreve? Escribe 1 o 2';di('d_vota'+ronda%3)}const q=Math.ceil((fin-performance.now())/1000);if(q<u&&q>0&&q<6){u=q;nota(700,0,.09,.12,'square')}}
-    fase='tension';$('sobre').textContent='¡Tiempo!';await espera(await di('tiempo')+.7);
+    let u=6,dicho=0,mitad=0;while(performance.now()<fin){await espera(.1);const queda=(fin-performance.now())/1000;if(!mitad&&queda<24){mitad=1;gesto=1;di('d_mitad'+ronda%3)}if(!dicho&&queda<11&&queda>6&&![...G.values()].some(g=>g.v!==null)){dicho=1;gesto=1;$('sobre').textContent='¿NADIE SE ATREVE? ESCRIBE 1 O 2';di('d_vota'+ronda%3)}const q=Math.ceil((fin-performance.now())/1000);if(q<u&&q>0&&q<6){u=q;nota(700,0,.09,.12,'square')}}
+    fase='tension';$('panel').classList.remove('vota');$('sobre').textContent='¡Tiempo!';await espera(await di('tiempo')+.7);
     for(let i=0;i<7;i++)nota(110+i*9,i*.14,.1,.16,'sawtooth');temblor=1.1;await espera(1.1);
     fase='revela';$('tiempo').hidden=true;const mal=act.v?0:1;abre=mal;
     pinta(act.v?'si':'no',act.v?'¡Es un dato!':'¡Es mentira!',act.e);
@@ -358,6 +358,7 @@ async function yt(p,ruta,q,n){const t=await llave(p);gasta(n);const r=await fetc
 // Resumen del directo: se guarda solo en el navegador de OBS y sale en pantalla cuando OBS deja de emitir (ya no lo ve el público)
 const VACIO=()=>({v:2,ini:Date.now(),t:Date.now(),com:0,gente:{},cosas:{},sin:[],feos:0,hueco:0,huecoM:0,vistas:[],hu:{llenas:[],rotas:0,retos:0}});
 let D=(()=>{try{const d=JSON.parse(guarda('dl_resumen'));if(d.v==2&&Date.now()-d.t<6e5)return d}catch{}return VACIO()})(),ultCom=Date.now();
+const YO=(()=>{const q=new URLSearchParams(location.hash.slice(1)).get('yo');if(q)guarda('dl_yo',q.toLowerCase().replace(/@/g,''));return(guarda('dl_yo')||'').split(',').filter(Boolean)})(),mia=a=>a.isChatOwner||YO.includes(a.displayName.replace(/^@/,'').toLowerCase());
 const guardaD=()=>{D.t=Date.now();guarda('dl_resumen',JSON.stringify(D))},minD=t=>Math.round((t-D.ini)/6e4),mideH=()=>{const h=Date.now()-ultCom;if(h>D.hueco){D.hueco=h;D.huecoM=minD(ultCom)}};
 function apunta(id,nombre,texto){const t=limpia(texto),k=Object.keys(DISFRAZ).find(k=>DISFRAZ[k].test(t)),y=Date.now();mideH();ultCom=y;D.com++;const g=D.gente[id]||={n:nombre.slice(0,18),c:0,a:y};g.c++;g.z=y;
   if(fea(t))D.feos++;else if(modo=='cohete'&&k)D.cosas[k]=(D.cosas[k]||0)+1;else if((modo=='cohete'||!/^\D{0,4}\d+\D{0,4}$/.test(t))&&D.sin.length<300)D.sin.push(texto.slice(0,60));guardaD()}
@@ -383,7 +384,7 @@ async function solo(p){   // busca el directo, lee su chat y, cuando acaba, espe
       estado('Chat conectado');setTimeout(()=>{if($('estado').textContent=='Chat conectado')estado('')},4000);busca=0}
     const j=await yt(p,'liveChat/messages',{part:'snippet,authorDetails',liveChatId:chat,maxResults:200,...(pag&&{pageToken:pag})},5);
     if(falla>2)estado('');pag=j.nextPageToken||'';falla=0;
-    for(const m of j.items||[])if(m.snippet.displayMessage&&Date.parse(m.snippet.publishedAt)>=desde-5000){if(!m.authorDetails.isChatOwner)apunta(m.authorDetails.channelId,m.authorDetails.displayName,m.snippet.displayMessage);comentario({id:'yt:'+m.authorDetails.channelId,nombre:m.authorDetails.displayName.replace(/^@/,''),texto:m.snippet.displayMessage})}
+    for(const m of j.items||[])if(m.snippet.displayMessage&&Date.parse(m.snippet.publishedAt)>=desde-5000){if(!mia(m.authorDetails))apunta(m.authorDetails.channelId,m.authorDetails.displayName,m.snippet.displayMessage);comentario({id:'yt:'+m.authorDetails.channelId,nombre:m.authorDetails.displayName.replace(/^@/,''),texto:m.snippet.displayMessage})}
     if(video&&Date.now()-cuenta>6e4){cuenta=Date.now();yt(p,'videos',{part:'liveStreamingDetails',id:video},1).then(v=>{const n=+v.items?.[0]?.liveStreamingDetails?.concurrentViewers;if(n>=0){D.vistas.push([minD(Date.now()),n]);guardaD()}}).catch(()=>{})}
     if(j.offlineAt)deja()
     await espera(Math.max(LEE,(j.pollingIntervalMillis||0)/1000))}
@@ -428,7 +429,7 @@ async function empieza(real){
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}   // en iPhone, que suene aunque esté en silencio
   if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();an=ac.createAnalyser();an.fftSize=256;an.connect(ac.destination)}ac.resume();filtro=$('filtro').checked;modo=document.querySelector('[name=modo]:checked').value;decorado();document.body.dataset.modo=modo;
   try{let con;if(OBS);else if(real&&PANEL)await panel('conecta');else if(real){const l=$('enlace').value.trim(),k=$('clave').value.trim();con=await conecta(l,k);try{localStorage.dl_enlace=l;localStorage.dl_clave=k}catch{}}
-    const datos=await(await fetch(modo=='dato'?'datos.json':modo=='hucha'?'hucha.json?v=12':'cohete.json?v=12')).json().catch(()=>{throw new Error('No se ha podido cargar el directo. Recarga la página.')});await document.fonts.load('44px Lilita');
+    const datos=await(await fetch(modo=='dato'?'datos.json?v=15':modo=='hucha'?'hucha.json?v=12':'cohete.json?v=12')).json().catch(()=>{throw new Error('No se ha podido cargar el directo. Recarga la página.')});await document.fonts.load('44px Lilita');
     if(real)for(const i of['f','ensayo','feed'])$(i).hidden=true;
     $('inicio').hidden=true;$('juego').hidden=false;sacaPandi();pintaE();invita();setInterval(base,230);
     const luz=()=>navigator.wakeLock?.request('screen').catch(()=>{});luz();document.addEventListener('visibilitychange',()=>{if(!document.hidden){luz();ac.resume()}});

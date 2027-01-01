@@ -1,0 +1,9 @@
+{"voces":{
+"p_hola":"¡Hola! Soy Lolo. Yo dibujo, y tú adivinas qué es. Escríbelo en el chat.",
+"p_va0":"¡Vamos con otro! ¿Qué será?","p_va1":"Este es difícil. Mira bien.","p_va2":"¡Otro dibujo! A ver quién lo pilla.","p_va3":"Ahora uno que me gusta mucho.",
+"p_pista":"Te doy una pista. Mírala arriba.","p_letras":"¡Venga, te pongo unas letras!","p_fin":"¡Últimos segundos! ¿Qué es?",
+"p_no0":"¡No! Pero buena idea.","p_no1":"Mmm, no es eso. Sigue mirando.","p_no2":"¡Qué va! Aunque se parece un poco.","p_no3":"Eso no es. ¡Prueba otra vez!","p_no4":"¡Ay, casi me ofendo! No es eso.",
+"p_si0":"¡Sí! Ya hay alguien que lo sabe. ¿Y tú?","p_si1":"¡Correcto! Pero no digo nada. ¿Alguien más?","p_si2":"¡Bien visto! Quedan unos segundos para los demás.",
+"p_tarde":"¡Y otro acierto más! También cuenta.","p_color":"¡Cambio de color! Me encanta.","p_cat":"¡Apuntado! El siguiente será de eso.","p_hey":"¡Hola! ¿Y tú, qué crees que es?",
+"p_solo0":"¿Tú qué ves? Escríbelo, aunque no estés seguro.","p_solo1":"Yo creo que me está quedando precioso.","p_solo2":"Escribe un color, y pinto con ese color.","p_solo3":"Croqueta dice que es una croqueta. Siempre dice lo mismo.","p_solo4":"Si lo sabes, no te lo calles. ¡Escríbelo!"},
+"pandi":{"0":["¿Una croqueta?","¡Es una croqueta!","¿Mi prima, la croqueta?","¿Dos croquetas?"],"1":["¿Un enchufe?","¿Es un tornillo?","¿Una tostadora?","Calculando… ¿un queso?"],"2":["¿Una sardina?","¿Es para dormir?","¿Un ovillo de lana?","¿Se puede tirar de la mesa?"]}}

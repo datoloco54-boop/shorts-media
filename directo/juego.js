@@ -83,11 +83,11 @@ function cola2(){const l=[...G.values()].filter(g=>g.v===null&&!g.cae).sort((a,b
   l.forEach((g,i)=>{const f=Math.floor(i/col),x=.75-(i%col)*sep,z=-2.35-f*.5,y=.35;g.e=.86;if(!g.b||Math.hypot(g.b[0]-x,g.b[1]-y,g.b[2]-z)>.02)salta(g,x,y,z,.4)})}
 // ---- Quien escribe se queda en juego: tras su turno, el muñeco espera en un flotador con su nombre y sube de rango cada vez que vuelve.
 const RANGOS=['Grumete','Cadete','Piloto','Capitán','Comandante','Leyenda'],NV=new Map(),FLOTA=360000;const rango=n=>RANGOS[Math.min(n,RANGOS.length)-1];
-function renombra(g){S.remove(g.r);g.r.material.map.dispose();g.r.material.dispose();const n=NV.get(g.id)||0;g.r=rotulo(n>1?`${g.n} ★${n}`:g.n,n>2?'#ffe27a':'#fff');S.add(g.r)}
+function renombra(g){S.remove(g.r);g.r.material.map.dispose();g.r.material.dispose();const n=NV.get(g.id)||0;g.r=rotulo(n?`${g.n} ★${n}`:g.n,n>2?'#ffe27a':'#fff');S.add(g.r)}
 function asciende(g){NV.set(g.id,(NV.get(g.id)||0)+1);renombra(g);tablaN()}
 function tablaN(){const l=[...G.values()].filter(g=>NV.get(g.id)>0).sort((a,b)=>NV.get(b.id)-NV.get(a.id)).slice(0,3);$('top').hidden=modo=='dato'||!l.length;$('top').replaceChildren(...l.map(g=>{const p=document.createElement('p'),b=document.createElement('b');b.textContent=g.n;p.append(b,` ${rango(NV.get(g.id))} ★${NV.get(g.id)}`);return p}))}
-function aFlota(g,t=.9){const l=[...G.values()].filter(x=>x.v=='flota'),ya=new Set(l.map(x=>x.sitio));if(l.length>=12){const v=l.sort((a,b)=>a.visto-b.visto)[0];ya.delete(v.sitio);fuera(v.id)}let i=0;while(ya.has(i))i++;
-  Object.assign(g,{v:'flota',sitio:i,cae:0,dentro:0,feliz:0,e:.92});const m=g.m;m.rotation.set(0,0,0);if(!g.fl||g.fl.parent!==m){g.fl=new T.Mesh(FL[i%FL.length],mat);m.add(g.fl)}if(m.position.y<-1.8)m.position.y=-2.6;salta(g,[-1.9,-.6,.7,2,-3,3.1][i%6]+(i>5?.4:0),-2.05,[3.1,3.5,3.2,3.6,4.4,4.6][i%6]+(i>5?1.5:0),t)}
+function aFlota(g,t=.9){const l=[...G.values()].filter(x=>x.v=='flota'),ya=new Set(l.map(x=>x.sitio));if(l.length>=8){const v=l.sort((a,b)=>a.visto-b.visto)[0];ya.delete(v.sitio);fuera(v.id)}let i=0;while(ya.has(i))i++;
+  Object.assign(g,{v:'flota',sitio:i,cae:0,dentro:0,feliz:0,e:.92});const m=g.m;m.rotation.set(0,0,0);if(!g.fl||g.fl.parent!==m){g.fl=new T.Mesh(FL[i%FL.length],mat);m.add(g.fl)}if(m.position.y<-1.8)m.position.y=-2.6;const fila=Math.min(2,i>>2);salta(g,[-.62,.62,-1.86,1.86][i%4]*[1,.93,.86][fila],-2.05,3.2+fila*1.25,t)}
 const FL=[['#ff4d6d','#ffffff'],['#ffcf1f','#ff7a1a'],['#22c3ff','#ffffff']].map(([a,b])=>une([[new T.TorusGeometry(.42,.15,10,28).rotateX(Math.PI/2),a,0,.55,0],...[0,1.57,3.14,4.71].map(q=>[bola(.165,10,8),b,.42*Math.cos(q),.55,.42*Math.sin(q)])]));
 // ---- Destino: gana el planeta que más gente haya escrito desde el último viaje
 const pide1=new Map();let turnoP=0;function destino(){const n={};for(const p of pide1.values())n[p.id]=(n[p.id]||0)+1;return PLANETAS.filter(p=>n[p.id]).sort((a,b)=>n[b.id]-n[a.id])[0]||PLANETAS[[2,1,3,0,5,4,6,7,8][turnoP%9]]}
@@ -106,7 +106,7 @@ function comentario({id,nombre:n,texto}){
   const crudo=String(texto||'').replace(/[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu,' ').trim().slice(0,200),t=limpia(crudo);if(!crudo||fea(t))return;id=String(id||n);n=nombre(n);
   let g=G.get(id);
   if(!g){if(G.size>=MAXIMO+3){const v=[...G].filter(a=>a[1].v===null).sort((a,b)=>a[1].u-b[1].u)[0];if(modo!='dato'||!v||v[1].u>=ronda)return;fuera(v[0])}
-    let sem=0;for(const c of id)sem=(sem*31+c.charCodeAt(0))%9973;g={id,n,sem,v:null,racha:0,r:rotulo(n),e:1,orden:orden++};S.add(g.r);if(NV.get(id)>1)renombra(g);viste(g);G.set(id,g);sucio=true;nota(520,0,.1,.05,'sine',880)}
+    let sem=0;for(const c of id)sem=(sem*31+c.charCodeAt(0))%9973;g={id,n,sem,v:null,racha:0,r:rotulo(n),e:1,orden:orden++};S.add(g.r);if(NV.get(id))renombra(g);viste(g);G.set(id,g);sucio=true;nota(520,0,.1,.05,'sine',880)}
   g.visto=ultHab=performance.now();if(g.v==='flota'){g.v=null;g.orden=orden++;if(g.fl){g.m.remove(g.fl);g.fl=null}sucio=true}
   g.u=ronda;g.texto=crudo;if(modo!='hucha')suma();suelta(g.m.position.x,Math.max(.6,g.m.position.y+1.4),g.m.position.z,10,3.4,FIESTA,4);
   const d=Object.keys(DISFRAZ).find(k=>DISFRAZ[k].test(t));if(modo=='cohete'){const p=PLANETAS.find(p=>p.re.test(t));g.pl=p;if(p)pide1.set(id,p);g.resp=RESP.find(x=>x[1].test(t))}
@@ -205,8 +205,8 @@ function moneda(n,g){const c=document.createElement('canvas');c.width=c.height=1
   const lado=new T.MeshStandardMaterial({color:'#e0a010',roughness:.4}),cara=new T.MeshStandardMaterial({map:t,roughness:.4}),m=new T.Mesh(CM,[lado,cara,cara]);m.castShadow=true;S.add(m);const p=g.m.position;vuelan.push({m,k:0,a:[p.x,p.y+1.6,p.z],t})}
 async function hucha(J){
   let nivel=0,usados=[],fallos=0,ultPandi=performance.now()-6000,hist=[],ret=null,vi=0,quien=new Map(),habla0=0,nPandi=0,apuro=0,tope=0;
-  const voz=async id=>{habla0=performance.now();return di(id)},fijo=()=>{const f=falta();pinta('',`Hucha ${nivel+1}: juntad ${meta} monedas justas`,`${f==1?'Falta':'Faltan'} ${f}`)},
-  barra=()=>{const e=$('energia');e.firstChild.style.transform=`scaleX(${Math.min(1,total/meta)})`;e.lastChild.textContent=`${total} de ${meta} monedas`;$('bordo').lastChild.textContent=usados.length?usados.slice(-10).reverse().map(x=>x.n).join(' · '):'ninguno'};
+  const voz=async id=>{habla0=performance.now();return di(id)},fijo=()=>{const f=falta();pinta('fijo',`Hucha ${nivel+1}: juntad ${meta} monedas justas`,`${f==1?'Falta':'Faltan'} ${f}`)},
+  barra=()=>{const e=$('energia');e.firstChild.style.transform=`scaleX(${Math.min(1,total/meta)})`;e.lastChild.textContent=`${total} de ${meta} monedas`;$('bordo').lastChild.textContent=usados.length?usados.slice(-6).reverse().map(x=>x.n).join(' · '):'ninguno'};
   // lo que se ha visto en pantalla y lo que se recupera si se recarga la página
   const anota=()=>{const t=performance.now();hist.push({t,f:falta()});while(hist.length>1&&hist[1].t<t-2*RETRASO)hist.shift();guarda('dl_hucha',JSON.stringify({t:Date.now(),nivel,total,usados,quien:[...quien.keys()],nv:[...NV]}))},vio=(g,ok)=>{const d=g.visto-RETRASO;return hist.some((x,i)=>(hist[i+1]?.t??1e15)>=d&&ok(x.f))},
   recoge=async cs=>{for(const c of cs){usados.splice(usados.indexOf(c),1);total-=c.n}lleno=Math.min(1,total/meta);nota(700,0,.25,.09,'sine',330);bota=1;barra();fijo();await espera(.5)};
@@ -223,7 +223,8 @@ async function hucha(J){
   // lo que gana quien acaba de echar su moneda, y la siguiente propuesta
   premia=async(g,n,z,p,pr,otra)=>{if(z){z.ya.add(g.id);D.hu.retos++}if(z||p){asciende(g);const nv=NV.get(g.id);g.feliz=1;pinta('rango',z?`¡${g.n} ha superado el reto!`:otra?`¡${g.n} repite y sube!`:`¡${g.n} se estrena y sube!`,`${rango(nv)} ★${nv}`);[659,880,1175].forEach((f,i)=>nota(f,i*.09,.2,.1));suelta(1.25,3,.2,40,7,['#ffcf1f','#7ae0ff','#ff8fc0'],7);if(performance.now()-habla0>4500)voz('h_sube');await espera(pr?1:2.4);g.feliz=0;if(z===reto&&z)acabaR()}
     const f=falta(),s=ofrece(g);if(!pr&&!hay()){pinta('anima',`${g.n}, ${f==1?'falta':'faltan'} ${f}. ¿Echas otra?`,s?`¡Prueba con el ${s}!`:'¡Puedes clavarla tú!');if(performance.now()-habla0>4500)voz('h_otra');await pausa(3)}};
-  const pintaR=()=>{const e=$('reto'),t=performance.now(),hayOf=of&&t-of.t<OFERTA,es=reto&&!(hayOf&&t-of.t<15000),x=falta()>0&&(es||hayOf);e.hidden=!x;if(!x)return;let a,b,q,d;
+  const sirve=z=>{for(let i=1;i<=Math.min(HMAX,falta());i++)if(z.ok(i)&&!usados.some(x=>x.n===i&&!x.p))return 1};   // un reto que ya no se puede cumplir se quita
+  const pintaR=()=>{if(reto&&total<meta&&!sirve(reto))acabaR();const e=$('reto'),t=performance.now(),hayOf=of&&t-of.t<OFERTA,es=reto&&!(hayOf&&t-of.t<15000),x=falta()>0&&(es||hayOf)&&$('panel').classList.contains('fijo');e.hidden=!x;if(!x)return;let a,b,q,d;
     if(es){a='RETO';b=reto.t;q=reto.fin-t;d=RETO}else{if(of.n&&usados.some(x=>x.n===of.n)||of.n&&of.n>=falta()||!of.n&&falta()>HMAX){of.n=sug();if(of.n)of.ns.push(of.n)}a=`${of.nombre}, otra y ${premio(of.id)}`;b=of.n?`¿Qué tal el ${of.n}?`:`${falta()==1?'Falta 1':`Faltan ${falta()}`}: ¡clávala!`;q=of.t+OFERTA-t;d=OFERTA}
     q=Math.max(0,q);const[h,m,i]=e.children;h.textContent=a;m.textContent=b;i.firstChild.style.transform=`scaleX(${q/d})`;const s=Math.ceil(q/1000);e.classList.toggle('es',!!es);if(es&&s<=5&&s!=e.s&&s>0)nota(880,0,.06,.05);e.s=s};setInterval(pintaR,250);
   const nueva=()=>{acabaR();viejo=null;total=0;usados=[];hist=[];ret=null;quien=new Map();meta=METAS[Math.min(nivel,METAS.length-1)];HMAX=meta<=200?50:100;apuro=0;lleno=0;$('invita').lastChild.textContent=`del 1 al ${HMAX}`;fijo();barra();anota()};
@@ -232,7 +233,7 @@ async function hucha(J){
   const revienta=async(g,n)=>{D.hu.rotas++;pinta('no',`${g.n} ha echado ${n}. ¡Os habéis pasado!`,'¡REVIENTA!');temblor=1.4;const s=await voz('h_revienta');nota(300,0,.7,.14,'sawtooth',60);suelta(1.25,1.8,.2,120,8,['#ffcf1f','#ffc21a','#ffe27a'],8);lleno=0;abre=2;g.cae=1;g.vy=0;g.k=1;g.giro=4;await espera(Math.max(2.4,s));abre=null;if(G.get(g.id)===g)aFlota(g);const rv=g;if(++fallos>1&&nivel){nivel--;fallos=0}nueva();const s2=ofrece(rv);if(!hay()){pinta('anima',`${rv.n}, ¿quieres la revancha?`,`¡Empieza tú con el ${s2}!`);await pausa(3);fijo()}};
   const clavado=async g=>{D.hu.llenas.push(meta);pinta('fiesta',`¡${g.n} lo ha clavado!`,`¡${meta} JUSTAS!`);finF=performance.now()+9000;gesto=1;fuegos(8);for(const x of G.values())if(!x.casa&&!x.cae)x.feliz=1;[523,659,784,1047,1319].forEach((f,i)=>nota(f,i*.1,.25,.1));for(let i=0;i<4;i++)setTimeout(()=>suelta(1.25,3,.2,40,7,['#ffcf1f','#ffe27a','#ff8fc0'],8),i*700);
     const s=await voz('h_clavado');await espera(Math.max(4.2,s+.6));for(const[id]of quien){const x=G.get(id);if(x&&id!=g.id)asciende(x)}asciende(g);const nv=NV.get(g.id);pinta('rango',`${g.n}, ya eres ${rango(nv)} ★${nv}`,quien.size>1?`Suben de rango los ${quien.size} que habéis jugado`:nv<RANGOS.length?`Otra más y serás ${rango(nv+1)}`:'¡Leyenda de la hucha!');await espera(2.6);for(const x of G.values())x.feliz=0;nivel++;fallos=0;nueva();await espera(await voz('h_nueva')*.6)};
-  $('bordo').firstChild.textContent='YA DICHOS';$('tiempo').hidden=true;$('invita').firstChild.textContent='Escribe un número';let prev=null;try{prev=JSON.parse(guarda('dl_hucha'));if(Date.now()-prev.t>9e5)prev=null}catch{}
+  $('bordo').firstChild.textContent='YA DICHOS';$('tiempo').hidden=true;$('invita').firstChild.textContent='Escribe un número';let prev=null;try{prev=JSON.parse(guarda('dl_hucha'));if(Date.now()-prev.t>27e5)prev=null}catch{}
   if(prev){nivel=prev.nivel;for(const[k,v]of prev.nv)NV.set(k,v)}nueva();if(prev&&prev.total<meta){total=prev.total;usados=prev.usados;for(const k of prev.quien)quien.set(k,1);hist=[];lleno=total/meta;fijo();barra();anota()}gesto=1;await voz('h_hola');await pausa(3);
   for(;;){ronda++;for(const g of[...G.values()])if(g.v=='flota'&&performance.now()-g.visto>FLOTA)fuera(g.id);
     const lista=[...G.values()].filter(g=>g.v===null&&!g.cae).sort((a,b)=>a.orden-b.orden),g=lista[0],calla=()=>performance.now()-habla0>4500;
@@ -253,7 +254,7 @@ async function hucha(J){
       if(falta()<=HMAX&&!apuro){apuro=1;if(calla())voz('h_poco')}continue}
     // nadie en la cola: si el chat lleva un rato callado, anima la pandilla; si no, solo Lolo
     const q=performance.now(),solo=q-ultHab>CALLA;
-    if(reto&&q>reto.fin){pinta('','¡Se acabó el tiempo!','¡Ahora viene otro!');nota(392,0,.2,.08);nota(330,.15,.3,.08);acabaR();await pausa(3);fijo();continue}
+    if(reto&&q>reto.fin){pinta('anima','¡Se acabó el tiempo!','¡Ahora viene otro!');nota(392,0,.2,.08);nota(330,.15,.3,.08);acabaR();await pausa(3);fijo();continue}
     if(!reto&&q-ultHab>25000&&q-retoT>9000&&!(of&&q-of.t<OFERTA)){lanza();if(reto){ultPandi=performance.now();await pausa(4.5);fijo();continue}retoT=q}
     if(q-ultPandi>(solo?9000:15000)){ultPandi=q;const libre=[],p=PANDI[vi%3];if(solo)for(let i=2;i<=Math.min(HMAX,Math.ceil(meta/7));i++)if(!usados.some(x=>x.n===i)&&total+i<=meta*.5&&falta()-i>=HMAX)libre.push(i);
       if(libre.length){vi++;const n=libre[Math.floor(Math.random()*libre.length)];p.v='demo';salta(p,HX,0,0,.7);await espera(.75);if(hay()){aCasa(p);continue}pinta('anima',`${p.n}, de la pandilla, echa`,`+${n}`);if(calla()&&vi%3==1)voz(['h_anima0','h_anima2','h_anima1'][nPandi++%3]);await echa(p,n);aCasa(p);tope=0;continue}
@@ -277,7 +278,7 @@ function cuadro(now){
   if(HU.visible){llenoV+=(lleno-llenoV)*Math.min(1,dt*3);bota=Math.max(0,bota-dt*2.2);const e=1+Math.sin(bota*Math.PI)*.09+(temblor>0&&modo=='hucha'?.05+Math.sin(t*22)*.03:0);HU.scale.set(e,2-e+baila*.15,e);HU.rotation.y=-.22+Math.sin(t*.9)*.12;const y=-1.24+2.48*Math.min(.97,llenoV),q=Math.sqrt(Math.max(0,1.24*1.24-y*y));corte.constant=HU.position.y+y*HU.scale.y;relleno.visible=tapa.visible=llenoV>.015;tapa.position.y=y;tapa.scale.set(q,1,q)}
   for(let i=vuelan.length;i--;){const v=vuelan[i];v.k+=dt/.62;const k=Math.min(1,v.k);v.m.position.set(v.a[0]+(1.25-v.a[0])*k,v.a[1]+(3.05-v.a[1])*k+Math.sin(k*Math.PI)*1.5,v.a[2]+(.2-v.a[2])*k);v.m.rotation.set(1.25,0,Math.sin(k*9)*.35);if(k>=1){S.remove(v.m);v.t.dispose();v.m.material.forEach(x=>x.dispose());vuelan.splice(i,1)}}
   bote=Math.max(0,bote-dt*2.5);K.scale.set(1+bote*.09,1-bote*.09,1+bote*.09);
-  patos.forEach((p,i)=>{p.position.y=-1.85+Math.sin(t*1.7+i)*.09;p.rotation.y+=dt*.18;p.rotation.z=Math.sin(t*1.4+i)*.07});
+  patos.forEach((p,i)=>{p.position.y=-1.85+Math.sin(t*1.7+i)*.09;p.rotation.y+=dt*.18;p.rotation.z=Math.sin(t*1.4+i)*.07;p.visible=![...G.values()].some(g=>g.v=='flota'&&Math.hypot(g.m.position.x-p.position.x,g.m.position.z-p.position.z)<1.7)});
   nubes.forEach((n,i)=>{n.position.x+=dt*.12;if(n.position.x>12)n.position.x=-12});
   for(const v of[2,1,0]){ang[v]+=((abre===v?1.45:0)-ang[v])*Math.min(1,dt*(abre===v?11:6));PL[v].rotation.x=ang[v]+(temblor>0?Math.sin(t*50)*.012:0)}
   for(const g of G.values()){const m=g.m,p=m.position;let paso=0;m.scale.setScalar(g.dentro?.001:g.v==='bordo'?g.e*Math.max(.25,1-g.k*.75):g.e);if(g.dentro)p.y=K.position.y+3.2;

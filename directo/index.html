@@ -47,6 +47,7 @@ button{font:17px Lilita,system-ui,sans-serif;min-height:46px;border:0;border-rad
 /* El agua es de los espectadores: ningún cartel va ahí. El reto sale bajo el panel, que se encoge para dejarle sitio */
 #panel.fijo{min-height:0!important;padding:1.4cqw 4cqw 1.6cqw;gap:.4cqw}[data-modo=hucha] #panel.fijo>#sobre{font-size:4.2cqw}[data-modo=hucha] #panel.fijo>#frase{font-size:9cqw!important;line-height:1}#top{display:none!important}:is([data-modo=cohete],[data-modo=hucha]) #marca{top:4.4cqw;right:7cqw;font-size:3.2cqw;z-index:1}#bordo small{white-space:nowrap}#energia{text-align:left!important}#energia span{left:4cqw}
 #reto{position:absolute;left:4cqw;right:4cqw;top:31cqw;text-align:center;background:#fff;color:#1c1446;border-radius:4cqw;padding:1.2cqw 3cqw 2.2cqw;box-shadow:0 1cqw 0 #1c1446;line-height:1.1;overflow:hidden}#reto[hidden],#panel:not(.fijo)~#reto{display:none}#reto.es{background:#6a2be0;color:#fff}#reto small{display:block;font-size:3.9cqw}#reto b{display:block;font-weight:400;font-size:5.6cqw}#reto i{position:absolute;left:0;right:0;bottom:0;height:1.2cqw;background:#0003}#reto u{display:block;height:100%;background:#ffcf1f;transform-origin:left}#reto.es i{background:#fff4}
+[data-modo=dato] #panel{top:3.5cqw}#panel.vota{padding-top:2cqw}#panel.vota #sobre{justify-self:center;background:#ffcf1f;border-radius:3cqw;padding:1.4cqw 4cqw 1.6cqw;font-size:6cqw;line-height:1.1;animation:late 1.84s ease-in-out infinite}@media(prefers-reduced-motion:reduce){#panel.vota #sobre{animation:none}}
 #bordo{right:3cqw;width:39cqw;background:#ff3b4e;font-size:5.6cqw;display:none}
 :is([data-modo=cohete],[data-modo=hucha]) #bordo{display:block}:is([data-modo=cohete],[data-modo=hucha]) :is(#v0,#v1){display:none}[data-modo=hucha] #feed{display:none}[data-modo=hucha] #frase{font-size:11cqw!important}[data-modo=hucha] :is(.anima,.rango)>#frase{font-size:7cqw!important}
 fieldset{border:0;margin:0;padding:0;display:grid;gap:8px;width:100%}
@@ -99,5 +100,5 @@ if(/[?&]obs\b/.test(location.search))(function(){
   var a=document.getElementById('aviso');new MutationObserver(function(){if(a.textContent)mal('No se han cargado los datos del juego. Revisa internet y pulsa «Actualizar» en la fuente Navegador de OBS.')}).observe(a,{childList:true});
 })();
 </script>
-<script type="module" src="juego.js?v=14"></script>
+<script type="module" src="juego.js?v=15"></script>
 </body></html>

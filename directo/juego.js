@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {persona,lolo,cohete,DISFRAZ,une,caja,cil,bola,mat} from './munecos.js?v=16';
 import {fiesta} from './fiesta.js';
-import {creaDibuja} from './dibuja.js?v=18';
+import {creaDibuja} from './dibuja.js?v=19';
 import {PLANETAS,espacio} from './planetas.js?v=16';
 const $=i=>document.getElementById(i),quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // ---- Ajustes que se pueden tocar
@@ -68,7 +68,7 @@ const cargas=[];function carga3(t){const c=document.createElement('canvas');c.wi
 function sueltaCarga(z){z.a=z.o.position.toArray();z.b=[CX,2.6,.1];z.k=0;z.d=.8;z.fin=1;z.cae=0}
 function mueveCargas(dt){for(let i=cargas.length;i--;){const z=cargas[i];if(z.k>=1)continue;z.k=Math.min(1,z.k+dt/z.d);const k=z.cae?z.k*z.k:z.k;z.o.position.set(z.a[0]+(z.b[0]-z.a[0])*k,z.a[1]+(z.b[1]-z.a[1])*k+(z.cae?0:Math.sin(k*Math.PI)*1.8),z.a[2]+(z.b[2]-z.a[2])*k);z.o.rotation.set(0,z.cae?(1-k)*3:k*5,0);if(z.fin)z.o.scale.setScalar(1-k*.75);if(z.k>=1){if(z.cae){nota(120,0,.25,.16,'sine',50);suelta(z.b[0],.2,z.b[2],14,4,['#ffe9c4','#d99a4e'],3)}else{S.remove(z.o);z.o.material.map.dispose();z.o.material.dispose();z.o.geometry.dispose();cargas.splice(i,1)}}}}
 let voces,voces2;   // voces.json: cada frase en MP3, en base64
-async function carga(id){if(!buf[id])buf[id]=(voces??=fetch(modo=='dibuja'?'voces_dibuja.json?v=18':'voces.json?v=16').then(r=>r.json())).then(async v=>v[id]?v:await(voces2??=fetch('voces_dato.json?v=15').then(r=>r.json()))).then(v=>ac.decodeAudioData(Uint8Array.from(atob(v[id]),c=>c.charCodeAt(0)).buffer)).catch(()=>{buf[id]=null});return buf[id]}
+async function carga(id){if(!buf[id])buf[id]=(voces??=fetch(modo=='dibuja'?'voces_dibuja.json?v=19':'voces.json?v=16').then(r=>r.json())).then(async v=>v[id]?v:await(voces2??=fetch('voces_dato.json?v=15').then(r=>r.json()))).then(v=>ac.decodeAudioData(Uint8Array.from(atob(v[id]),c=>c.charCodeAt(0)).buffer)).catch(()=>{buf[id]=null});return buf[id]}
 async function di(id){const b=await carga(id);try{fuente?.stop()}catch{}if(!b)return 2.5;fuente=ac.createBufferSource();fuente.buffer=b;fuente.connect(an);fuente.start();return b.duration}
 function nota(f,t=0,d=.12,g=.12,tipo='triangle',f2=f){const o=ac.createOscillator(),a=ac.createGain(),t0=ac.currentTime+t;o.type=tipo;o.frequency.setValueAtTime(f,t0);o.frequency.exponentialRampToValueAtTime(f2,t0+d);a.gain.setValueAtTime(g,t0);a.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(a).connect(ac.destination);o.start(t0);o.stop(t0+d)}
 function chof(){const n=ac.sampleRate*.35,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**2;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=1400;g.gain.value=.22;s.connect(f).connect(g).connect(ac.destination);s.start()}
@@ -367,7 +367,7 @@ function buzon(id,token,recibe,cambia){   // se vuelve a conectar solo
     q.on('disconnected',()=>{if(fin||q.destroyed)return;cambia('sin red');q.destroy();otra()});
     q.on('error',e=>{if(fin)return;if(e.type=='unavailable-id')cambia('ocupado');else if(e.type=='peer-unavailable')cambia('nadie');else if(e.type!='webrtc'){cambia(e.type=='browser-incompatible'?'viejo':'sin red');q.destroy();otra()}})};abre();
   return{manda:(dst,metadata)=>{if(!p.open)return;const c=p.connect(dst,{metadata});c?.on('error',()=>{});setTimeout(()=>c?.close(),10000)},cierra:()=>{fin=true;clearTimeout(t);p.destroy()}}}
-const LEE=6,TOPE=7000;  // segundos entre lecturas y unidades de YouTube al día (de 10.000; el resto queda para subir vídeos): unas 2 h 20 min
+const LEE=6,CALMA=9,TOPE=9500;  // segundos entre lecturas (más despacio si nadie escribe) y unidades de YouTube al día, de 10.000. Subir vídeos gasta de otro cupo desde junio de 2026: unas 3 h 10 min, o 4 h 30 min con el chat callado
 function gasta(n){const hoy=new Date(Date.now()-8*36e5).toISOString().slice(0,10),[d,u]=guarda('dl_cupo').split(' '),t=(d==hoy?+u:0)+n;if(t>TOPE)throw Object.assign(new Error(),{motivo:'quota'});guarda('dl_cupo',hoy+' '+t)}
 let tok='',tokFin=0;
 async function llave(p){if(tok&&Date.now()<tokFin)return tok;
@@ -409,7 +409,7 @@ async function solo(p){   // busca el directo, lee su chat y, cuando acaba, espe
     for(const m of j.items||[])if(m.snippet.displayMessage&&Date.parse(m.snippet.publishedAt)>=desde-5000){if(!mia(m.authorDetails))apunta(m.authorDetails.channelId,m.authorDetails.displayName,m.snippet.displayMessage);comentario({id:'yt:'+m.authorDetails.channelId,nombre:m.authorDetails.displayName.replace(/^@/,''),texto:m.snippet.displayMessage,hora:Date.parse(m.snippet.publishedAt)})}
     if(video&&Date.now()-cuenta>6e4){cuenta=Date.now();yt(p,'videos',{part:'liveStreamingDetails',id:video},1).then(v=>{const n=+v.items?.[0]?.liveStreamingDetails?.concurrentViewers;if(n>=0){D.vistas.push([minD(Date.now()),n]);guardaD()}}).catch(()=>{})}
     if(j.offlineAt)deja()
-    await espera(Math.max(LEE,(j.pollingIntervalMillis||0)/1000))}
+    await espera(Math.max(performance.now()-ultHab>9e4?CALMA:LEE,(j.pollingIntervalMillis||0)/1000))}
   catch(e){const m=e.motivo||'';
     if(m=='permiso'){guarda('dl_permiso','');tok='';estado('');return empareja()}
     if(/quota/i.test(m)){estado('El chat vuelve mañana');await espera(900);if(guarda('dl_cupo').startsWith(new Date(Date.now()-8*36e5).toISOString().slice(0,10)))continue;estado('');continue}
@@ -451,7 +451,7 @@ async function empieza(real){
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}   // en iPhone, que suene aunque esté en silencio
   if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();an=ac.createAnalyser();an.fftSize=256;an.connect(ac.destination)}ac.resume();filtro=$('filtro').checked;modo=document.querySelector('[name=modo]:checked').value;decorado();document.body.dataset.modo=modo;
   try{let con;if(OBS);else if(real&&PANEL)await panel('conecta');else if(real){const l=$('enlace').value.trim(),k=$('clave').value.trim();con=await conecta(l,k);try{localStorage.dl_enlace=l;localStorage.dl_clave=k}catch{}}
-    const datos=await(await fetch(modo=='dato'?'datos.json?v=15':modo=='hucha'?'hucha.json?v=12':modo=='dibuja'?'dibuja.json?v=18':'cohete.json?v=16')).json().catch(()=>{throw new Error('No se ha podido cargar el directo. Recarga la página.')});await document.fonts.load('44px Lilita');
+    const datos=await(await fetch(modo=='dato'?'datos.json?v=15':modo=='hucha'?'hucha.json?v=12':modo=='dibuja'?'dibuja.json?v=19':'cohete.json?v=16')).json().catch(()=>{throw new Error('No se ha podido cargar el directo. Recarga la página.')});await document.fonts.load('44px Lilita');
     if(real)for(const i of['f','ensayo','feed'])$(i).hidden=true;
     $('inicio').hidden=true;$('juego').hidden=false;sacaPandi();pintaE();invita();setInterval(base,230);
     const luz=()=>navigator.wakeLock?.request('screen').catch(()=>{});luz();document.addEventListener('visibilitychange',()=>{if(!document.hidden){luz();ac.resume()}});

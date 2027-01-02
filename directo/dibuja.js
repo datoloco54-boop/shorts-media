@@ -1,6 +1,6 @@
 // «¿Qué dibuja Lolo?»: un trazo de luz se completa en unos 40 segundos y el chat adivina qué es.
 // El chat llega con retraso: un acierto vale hasta MARGEN después de acabar el dibujo y se ordena por la hora del comentario, no por la de llegada.
-import {DIBUJOS} from './dibujos.js?v=18';
+import {DIBUJOS} from './dibujos.js?v=19';
 const DURA=38,RAPIDO=27,NRAP=6,TRAS=11,FINAL=5.6,MARGEN=30;   // segundos: dibujo, lo que queda desde el primer acierto, celebración y margen del retraso
 // casi todo el público entra al principio y se va en 3 o 4 minutos: los primeros dibujos son más rápidos y de los más vistosos
 const ESTRENO=['dinosaurio','hamburguesa','pulpo','cohete','elefante','pizza','fantasma','pinguino','volcan','robot','ballena','taco','jirafa','nieve','conejo','guitarra'];

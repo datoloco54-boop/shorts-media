@@ -47,6 +47,7 @@ button{font:17px Lilita,system-ui,sans-serif;min-height:46px;border:0;border-rad
 /* El agua es de los espectadores: ningún cartel va ahí. El reto sale bajo el panel, que se encoge para dejarle sitio */
 #panel.fijo{min-height:0!important;padding:1.4cqw 4cqw 1.6cqw;gap:.4cqw}[data-modo=hucha] #panel.fijo>#sobre{font-size:4.2cqw}[data-modo=hucha] #panel.fijo>#frase{font-size:9cqw!important;line-height:1}#top{display:none!important}:is([data-modo=cohete],[data-modo=hucha],[data-modo=dibuja]) #marca{top:4.4cqw;right:7cqw;font-size:3.2cqw;z-index:1}#bordo small{white-space:nowrap}#energia{text-align:left!important}#energia span{left:4cqw}
 #reto{position:absolute;left:4cqw;right:4cqw;top:31cqw;text-align:center;background:#fff;color:#1c1446;border-radius:4cqw;padding:1.2cqw 3cqw 2.2cqw;box-shadow:0 1cqw 0 #1c1446;line-height:1.1;overflow:hidden}#reto[hidden],#panel:not(.fijo)~#reto{display:none}#reto.es{background:#6a2be0;color:#fff}#reto small{display:block;font-size:3.9cqw}#reto b{display:block;font-weight:400;font-size:5.6cqw}#reto i{position:absolute;left:0;right:0;bottom:0;height:1.2cqw;background:#0003}#reto u{display:block;height:100%;background:#ffcf1f;transform-origin:left}#reto.es i{background:#fff4}
+[data-modo=puerta] #panel{top:11.5cqw;min-height:26cqw}[data-modo=puerta] #marca{top:4.4cqw;right:7cqw;font-size:3.2cqw;z-index:1}[data-modo=puerta] :is(#invita,#feed,#bordo){display:none}#lema{display:none}[data-modo=puerta] #lema{display:block;position:absolute;left:9cqw;right:9cqw;top:105cqw;text-align:center;font-size:4.9cqw;line-height:1.1;padding:.8cqw 0 1cqw;border-radius:4cqw;background:#1c1446;color:#ffe27a;animation:late 1.84s ease-in-out infinite}[data-modo=puerta] .voto{font-size:7cqw}@media(prefers-reduced-motion:reduce){#lema{animation:none!important}}
 [data-modo=dato] #panel{top:3.5cqw}#panel.vota{padding-top:2cqw}#panel.vota #sobre{justify-self:center;background:#ffcf1f;border-radius:3cqw;padding:1.4cqw 4cqw 1.6cqw;font-size:6cqw;line-height:1.1;animation:late 1.84s ease-in-out infinite}@media(prefers-reduced-motion:reduce){#panel.vota #sobre{animation:none}}
 #bordo{right:3cqw;width:39cqw;background:#ff3b4e;font-size:5.6cqw;display:none}
 :is([data-modo=cohete],[data-modo=hucha],[data-modo=dibuja]) #bordo{display:block}:is([data-modo=cohete],[data-modo=hucha],[data-modo=dibuja]) :is(#v0,#v1){display:none}:is([data-modo=hucha],[data-modo=dibuja]) #feed{display:none}[data-modo=hucha] #frase{font-size:11cqw!important}[data-modo=hucha] :is(.anima,.rango)>#frase{font-size:7cqw!important}
@@ -65,7 +66,7 @@ fieldset b{display:block;font:20px Lilita,sans-serif}fieldset :checked+span{back
 <div id="rachas" class="capa"></div>
 <div id="panel" class="capa" aria-live="polite"><div id="sobre"></div><div id="frase"></div><div id="tiempo"><i></i></div></div>
 <div id="v1" class="voto">1 · DATO<small>0 votos</small></div><div id="v0" class="voto">2 · MENTIRA<small>0 votos</small></div>
-<div id="codigo" hidden></div><div id="resumen" hidden></div><div id="estado" class="capa" hidden></div><div id="bordo" class="voto">SALE EN 0:28<small>A bordo: 0 de 8</small></div><div id="marca">@datoloco54</div><div id="energia" class="capa"><i></i><span></span></div><div id="top" class="capa" hidden></div><div id="reto" hidden><small></small><b></b><i><u></u></i></div><div id="invita"><small>Escribe en el chat y sales</small><b></b></div>
+<div id="codigo" hidden></div><div id="resumen" hidden></div><div id="estado" class="capa" hidden></div><div id="bordo" class="voto">SALE EN 0:28<small>A bordo: 0 de 8</small></div><div id="marca">@datoloco54</div><div id="energia" class="capa"><i></i><span></span></div><div id="top" class="capa" hidden></div><div id="reto" hidden><small></small><b></b><i><u></u></i></div><div id="lema">Escribe lo que quieras y entras tú</div><div id="invita"><small>Escribe en el chat y sales</small><b></b></div>
 <div id="abajo" class="capa"><div id="feed"></div>
 <form id="f"><input id="txt" autocomplete="off" maxlength="200" placeholder="Escribe lo que quieras" aria-label="Escribe como un espectador"><button>Enviar</button></form>
 <p id="ensayo">Ensayo: el público es inventado, menos tú <button type="button" id="callar">Probar sin comentarios</button></p></div>
@@ -73,6 +74,7 @@ fieldset b{display:block;font:20px Lilita,sans-serif}fieldset :checked+span{back
 <div id="inicio"><h1>Lolo en directo</h1>
 <fieldset><legend class="oculto">Elige el juego</legend>
 <label><input type="radio" name="modo" value="cohete" checked><span><b>El cohete de Lolo</b>Escriben lo que quieran y Lolo decide</span></label>
+<label><input type="radio" name="modo" value="puerta"><span><b>¿Lo dejas pasar?</b>Escriben y Lolo decide quién entra en su fiesta</span></label>
 <label><input type="radio" name="modo" value="dibuja"><span><b>¿Qué dibuja Lolo?</b>Un dibujo se completa y hay que adivinarlo</span></label>
 <label><input type="radio" name="modo" value="hucha"><span><b>La hucha exacta</b>Echan números y hay que llenarla justo</span></label>
 <label><input type="radio" name="modo" value="dato"><span><b>¿Dato o mentira?</b>Votan 1 o 2 y quien falla cae al agua</span></label></fieldset>
@@ -101,5 +103,5 @@ if(/[?&]obs\b/.test(location.search))(function(){
   var a=document.getElementById('aviso');new MutationObserver(function(){if(a.textContent)mal('No se han cargado los datos del juego. Revisa internet y pulsa «Actualizar» en la fuente Navegador de OBS.')}).observe(a,{childList:true});
 })();
 </script>
-<script type="module" src="juego.js?v=19"></script>
+<script type="module" src="juego.js?v=20"></script>
 </body></html>

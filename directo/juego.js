@@ -1,7 +1,8 @@
 import * as T from 'three';
 import {persona,lolo,cohete,DISFRAZ,une,caja,cil,bola,mat} from './munecos.js?v=16';
 import {fiesta} from './fiesta.js';
-import {creaDibuja} from './dibuja.js?v=19';
+import {creaPuerta} from './puerta.js?v=20';
+import {creaDibuja} from './dibuja.js?v=20';
 import {PLANETAS,espacio} from './planetas.js?v=16';
 const $=i=>document.getElementById(i),quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // ---- Ajustes que se pueden tocar
@@ -44,7 +45,7 @@ const cristal=new T.Mesh(new T.SphereGeometry(1.35,48,32),new T.MeshStandardMate
 {const p='#ff6fae',o='#e0508f',ps=[[cil(.42,.46,.34,28).rotateX(Math.PI/2),p,0,-.05,1.36],[bola(.09),o,-.15,-.03,1.53,0,0,0,1,1.4,.5],[bola(.09),o,.15,-.03,1.53,0,0,0,1,1.4,.5],[caja(.62,.07,.2,.03),'#7a2350',0,1.35,0]];for(const q of[-1,1])ps.push([bola(.2),'#ffffff',q*.48,.46,1.12,0,0,0,1,1.2,.5],[bola(.11),'#1b1020',q*.47,.45,1.22,0,0,0,1,1.2,.5],[new T.ConeGeometry(.3,.5,4),p,q*.72,1.2,.35,.3,0,-q*.45],[cil(.24,.27,.6),p,q*.62,-1.25,.6],[cil(.24,.27,.6),p,q*.62,-1.25,-.6]);
   const m=new T.Mesh(une(ps),mat);m.castShadow=true;cristal.castShadow=true;cristal.renderOrder=2;HU.add(m,relleno,tapa,cristal);HU.position.set(1.25,1.55,.2);S.add(HU)}
 let lleno=0,llenoV=0,bota=0;
-function decorado(){const c=modo=='cohete',h=modo=='hucha';for(const o of[PL[2],PL[2].poste,base0])o.visible=c||h;K.visible=c;HU.visible=h;PL[2].position.x=PL[2].poste.position.x=h?HX:TX;PL[2].scale.setScalar(h?.86:1);base0.position.x=h?1.25:CX;base0.scale.set(h?1.25:1,1,h?1.25:1);for(const v of[0,1])PL[v].visible=PL[v].poste.visible=modo=='dato'}decorado();
+function decorado(){const c=modo=='cohete',h=modo=='hucha',q=modo=='puerta';for(const o of[PL[2],PL[2].poste,base0])o.visible=c||h||q;K.visible=c;HU.visible=h;PL[2].position.x=PL[2].poste.position.x=h?HX:TX;PL[2].scale.setScalar(h?.86:1);base0.position.x=h?1.25:CX;base0.scale.set(h?1.25:1,1,h?1.25:1);for(const v of[0,1])PL[v].visible=PL[v].poste.visible=modo=='dato'}decorado();
 const L=lolo();L.scale.setScalar(1.3);L.position.set(0,.65,-4.6);S.add(L);
 // salpicaduras y confeti
 const NP=700,part=new T.InstancedMesh(new T.BoxGeometry(.11,.11,.11),new T.MeshStandardMaterial({roughness:.6}),NP),P=[],M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),V=new T.Vector3(),W=new T.Vector3();
@@ -68,8 +69,8 @@ const cargas=[];function carga3(t){const c=document.createElement('canvas');c.wi
 function sueltaCarga(z){z.a=z.o.position.toArray();z.b=[CX,2.6,.1];z.k=0;z.d=.8;z.fin=1;z.cae=0}
 function mueveCargas(dt){for(let i=cargas.length;i--;){const z=cargas[i];if(z.k>=1)continue;z.k=Math.min(1,z.k+dt/z.d);const k=z.cae?z.k*z.k:z.k;z.o.position.set(z.a[0]+(z.b[0]-z.a[0])*k,z.a[1]+(z.b[1]-z.a[1])*k+(z.cae?0:Math.sin(k*Math.PI)*1.8),z.a[2]+(z.b[2]-z.a[2])*k);z.o.rotation.set(0,z.cae?(1-k)*3:k*5,0);if(z.fin)z.o.scale.setScalar(1-k*.75);if(z.k>=1){if(z.cae){nota(120,0,.25,.16,'sine',50);suelta(z.b[0],.2,z.b[2],14,4,['#ffe9c4','#d99a4e'],3)}else{S.remove(z.o);z.o.material.map.dispose();z.o.material.dispose();z.o.geometry.dispose();cargas.splice(i,1)}}}}
 let voces,voces2;   // voces.json: cada frase en MP3, en base64
-async function carga(id){if(!buf[id])buf[id]=(voces??=fetch(modo=='dibuja'?'voces_dibuja.json?v=19':'voces.json?v=16').then(r=>r.json())).then(async v=>v[id]?v:await(voces2??=fetch('voces_dato.json?v=15').then(r=>r.json()))).then(v=>ac.decodeAudioData(Uint8Array.from(atob(v[id]),c=>c.charCodeAt(0)).buffer)).catch(()=>{buf[id]=null});return buf[id]}
-async function di(id){const b=await carga(id);try{fuente?.stop()}catch{}if(!b)return 2.5;fuente=ac.createBufferSource();fuente.buffer=b;fuente.connect(an);fuente.start();return b.duration}
+async function carga(id){if(!buf[id])buf[id]=(voces??=fetch(modo=='puerta'?'voces_puerta.json?v=20':modo=='dibuja'?'voces_dibuja.json?v=20':'voces.json?v=16').then(r=>r.json())).then(async v=>v[id]?v:await(voces2??=fetch('voces_dato.json?v=15').then(r=>r.json()))).then(v=>ac.decodeAudioData(Uint8Array.from(atob(v[id]),c=>c.charCodeAt(0)).buffer)).catch(()=>{buf[id]=null});return buf[id]}
+async function di(id,tono=1){const b=await carga(id);try{fuente?.stop()}catch{}if(!b)return 2.5;fuente=ac.createBufferSource();fuente.buffer=b;fuente.playbackRate.value=tono;fuente.connect(an);fuente.start();return b.duration}
 function nota(f,t=0,d=.12,g=.12,tipo='triangle',f2=f){const o=ac.createOscillator(),a=ac.createGain(),t0=ac.currentTime+t;o.type=tipo;o.frequency.setValueAtTime(f,t0);o.frequency.exponentialRampToValueAtTime(f2,t0+d);a.gain.setValueAtTime(g,t0);a.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(a).connect(ac.destination);o.start(t0);o.stop(t0+d)}
 function chof(){const n=ac.sampleRate*.35,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**2;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=1400;g.gain.value=.22;s.connect(f).connect(g).connect(ac.destination);s.start()}
 let paso=0,bombo=0;function base(){if(ac.state!='running'||document.hidden)return;if(paso%4==0){bombo=performance.now();nota(130,0,.16,.2,'sine',42)}if(paso%4==2)nota(6200,0,.035,.012,'square');if(enFiesta()&&paso%2)nota([784,988,1175,988][(paso>>1)%4],0,.11,.018,'square');const e=[0,4,7,12,9,7,4,2][paso%8],r=[196,220,165,175][(paso>>3)%4];nota(r*2**(e/12),0,.18,.022);if(paso%2==0)nota(r/2,0,.22,.05,'sine');paso++}
@@ -87,7 +88,7 @@ function coloca(){if(modo!='dato')return cola2();for(const v of[1,0,null]){const
   l.forEach((g,i)=>{const f=Math.floor(i/col),enf=Math.min(col,n-f*col),x=(v===null?0:v?-1.75:1.75)+(i%col-(enf-1)/2)*sep,z=(v===null?-2.75:0)+(f-(filas-1)/2)*sz,y=v===null?.35:0;
     g.e=Math.min(1,sep/.78);if(!g.b||Math.hypot(g.b[0]-x,g.b[1]-y,g.b[2]-z)>.02)salta(g,x,y,z)})}
   $('v1').lastChild.textContent=cuenta(1);$('v0').lastChild.textContent=cuenta(0)}
-function cola2(){if(modo=='dibuja')return;const l=[...G.values()].filter(g=>g.v===null&&!g.cae).sort((a,b)=>a.orden-b.orden),col=7,sep=.68;
+function cola2(){if(modo=='dibuja'||modo=='puerta')return;const l=[...G.values()].filter(g=>g.v===null&&!g.cae).sort((a,b)=>a.orden-b.orden),col=7,sep=.68;
   l.forEach((g,i)=>{const f=Math.floor(i/col),x=.75-(i%col)*sep,z=-2.35-f*.5,y=.35;g.e=.86;if(!g.b||Math.hypot(g.b[0]-x,g.b[1]-y,g.b[2]-z)>.02)salta(g,x,y,z,.4)})}
 // ---- Quien escribe se queda en juego: tras su turno, el muñeco espera en un flotador con su nombre y sube de rango cada vez que vuelve.
 const RANGOS=['Grumete','Cadete','Piloto','Capitán','Comandante','Leyenda'],NV=new Map(),FLOTA=360000;const rango=n=>RANGOS[Math.min(n,RANGOS.length)-1];
@@ -95,7 +96,7 @@ function renombra(g){S.remove(g.r);g.r.material.map.dispose();g.r.material.dispo
 function asciende(g){NV.set(g.id,(NV.get(g.id)||0)+1);renombra(g);tablaN()}
 function tablaN(){const l=[...G.values()].filter(g=>NV.get(g.id)>0).sort((a,b)=>NV.get(b.id)-NV.get(a.id)).slice(0,3);$('top').hidden=modo=='dato'||!l.length;$('top').replaceChildren(...l.map(g=>{const p=document.createElement('p'),b=document.createElement('b');b.textContent=g.n;p.append(b,` ${rango(NV.get(g.id))} ★${NV.get(g.id)}`);return p}))}
 function aFlota(g,t=.9){const l=[...G.values()].filter(x=>x.v=='flota'),ya=new Set(l.map(x=>x.sitio));if(l.length>=8){const v=l.sort((a,b)=>a.visto-b.visto)[0];ya.delete(v.sitio);fuera(v.id)}let i=0;while(ya.has(i))i++;
-  Object.assign(g,{v:'flota',sitio:i,cae:0,dentro:0,feliz:0,e:.92});const m=g.m;m.rotation.set(0,0,0);if(!g.fl||g.fl.parent!==m){g.fl=new T.Mesh(FL[i%FL.length],mat);m.add(g.fl)}if(m.position.y<-1.8)m.position.y=-2.6;const fila=Math.min(2,i>>2);salta(g,[-.62,.62,-1.86,1.86][i%4]*[1,.93,.86][fila],-2.05,(modo=='hucha'?3.2:3.95)+fila*1.25,t)}
+  Object.assign(g,{v:'flota',sitio:i,cae:0,dentro:0,feliz:0,e:.92});const m=g.m;m.rotation.set(0,0,0);if(!g.fl||g.fl.parent!==m){g.fl=new T.Mesh(FL[i%FL.length],mat);m.add(g.fl)}if(m.position.y<-1.8)m.position.y=-2.6;const fila=Math.min(2,i>>2);salta(g,[-.62,.62,-1.86,1.86][i%4]*[1,.93,.86][fila],-2.05,(modo=='hucha'?3.2:modo=='puerta'?5.35:3.95)+fila*1.25,t)}
 const FL=[['#ff4d6d','#ffffff'],['#ffcf1f','#ff7a1a'],['#22c3ff','#ffffff']].map(([a,b])=>une([[new T.TorusGeometry(.42,.15,10,28).rotateX(Math.PI/2),a,0,.55,0],...[0,1.57,3.14,4.71].map(q=>[bola(.165,10,8),b,.42*Math.cos(q),.55,.42*Math.sin(q)])]));
 // ---- Destino: gana el planeta que más gente haya escrito desde el último viaje
 const pide1=new Map();let turnoP=0;function destino(){const n={};for(const p of pide1.values())n[p.id]=(n[p.id]||0)+1;return PLANETAS.filter(p=>n[p.id]).sort((a,b)=>n[b.id]-n[a.id])[0]||PLANETAS[[2,1,3,0,5,4,6,7,8][turnoP%9]]}
@@ -110,16 +111,16 @@ function aCasa(g){if(g.dis!=g.d0)viste(g,g.d0);Object.assign(g,{v:'pandi',cae:0,
 const cuenta=v=>{const n=[...G.values()].filter(g=>g.v===v).length;return n==1?'1 voto':n+' votos'};
 let sucio=false;
 let orden=0;
-let DJ=null;
+let DJ=null,barraT=null;
 function comentario({id,nombre:n,texto,hora}){
   const crudo=String(texto||'').replace(/[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu,' ').trim().slice(0,200),t=limpia(crudo);if(!crudo||fea(t))return;id=String(id||n);n=nombre(n);
   let g=G.get(id);
   if(!g){if(G.size>=MAXIMO+3){const v=[...G].filter(a=>a[1].v===null).sort((a,b)=>a[1].u-b[1].u)[0];if(modo!='dato'||!v||v[1].u>=ronda)return;fuera(v[0])}
     let sem=0;for(const c of id)sem=(sem*31+c.charCodeAt(0))%9973;g={id,n,sem,v:null,racha:0,r:rotulo(n),e:1,orden:orden++};S.add(g.r);if(NV.get(id))renombra(g);viste(g);G.set(id,g);sucio=true;nota(520,0,.1,.05,'sine',880)}
-  g.visto=ultHab=performance.now();if(g.v==='flota'&&modo!='dibuja'){g.v=null;g.orden=orden++;if(g.fl){g.m.remove(g.fl);g.fl=null}sucio=true}
-  g.u=ronda;g.texto=crudo;if(modo!='hucha')suma();suelta(g.m.position.x,Math.max(.6,g.m.position.y+1.4),g.m.position.z,10,3.4,FIESTA,4);
+  g.visto=ultHab=performance.now();if(g.v==='flota'&&modo!='dibuja'&&modo!='puerta'){g.v=null;g.orden=orden++;if(g.fl){g.m.remove(g.fl);g.fl=null}sucio=true}
+  g.u=ronda;g.texto=crudo;if(modo!='hucha'&&modo!='puerta')suma();suelta(g.m.position.x,Math.max(.6,g.m.position.y+1.4),g.m.position.z,10,3.4,FIESTA,4);
   const d=Object.keys(DISFRAZ).find(k=>DISFRAZ[k].test(t));
-  if(modo=='dibuja')return DJ?.mensaje(g,crudo,t,hora);
+  if(modo=='dibuja'||modo=='puerta')return DJ?.mensaje(g,crudo,t,hora);
   if(modo=='hucha'){g.num=numero(t);if(g.v!=='turno'&&!g.cae)globo(g,crudo);return}
   if(modo=='cohete'){const q=g.cola||=[];const p=PLANETAS.find(p=>p.re.test(t));if(p)pide1.set(id,p);q.push({texto:crudo,cosa:d,pl:p,resp:RESP.find(x=>x[1].test(t))});if(q.length>6)q.shift();(g.dichos||=new Set).add(t);if(g.v!=='turno'&&!g.cae)globo(g,crudo);linea(n,crudo);return}
   const voto=/^(1+|v|verdad(ero)?|dato|es (un )?dato|true)(?!\S)/.test(t)?1:/^(2+|m|mentira|falso|es mentira|false)(?!\S)/.test(t)?0:null;
@@ -132,7 +133,7 @@ function muta(g,d){if(d==g.dis)return;viste(g,d);const p=g.m.position;suelta(p.x
 const globos=[];
 function globo(g,t,s=6){quita(g);const d=document.createElement('div');d.className='globo';d.textContent=t;$('globos').append(d);g.g=d;g.gf=performance.now()+s*1000;globos.push(g);while(globos.length>(modo=='dato'?3:2))quita(globos[0])}
 function quita(g){g.g?.remove();g.g=null;const i=globos.indexOf(g);if(i>=0)globos.splice(i,1)}
-function mueveGlobos(now){const ya=[];const b=$('marco').clientWidth,h=$('marco').clientHeight;for(const g of[...globos]){if(now>g.gf||!G.has(g.id)){quita(g);continue}const p=g.r.position;V.set(p.x,p.y+.2,p.z).project(C);const w=g.g.offsetWidth/2+6,a=g.g.offsetHeight,x=Math.max(w,Math.min(b-w,(V.x+1)/2*b));let y=(1-V.y)/2*h;for(const q of ya)if(Math.abs(q.x-x)<q.w+w&&y>q.y-q.a&&y-a<q.y)y=q.y-q.a-5;if(modo=='dibuja'&&g.v=='flota'&&g.k>=1&&y-a<b*1.31){if(ya.length&&globos.length>1&&y<(1-V.y)/2*h-2){quita(g);continue}y=b*1.31+a}ya.push({x,y,w,a});g.g.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`}}
+function mueveGlobos(now){const ya=[];const b=$('marco').clientWidth,h=$('marco').clientHeight;for(const g of[...globos]){if(now>g.gf||!G.has(g.id)){quita(g);continue}const p=g.r.position;V.set(p.x,p.y+.2,p.z).project(C);const w=g.g.offsetWidth/2+6,a=g.g.offsetHeight,x=Math.max(w,Math.min(b-w,(V.x+1)/2*b));let y=(1-V.y)/2*h;for(const q of ya)if(Math.abs(q.x-x)<q.w+w&&y>q.y-q.a&&y-a<q.y)y=q.y-q.a-5;if((modo=='dibuja'||modo=='puerta')&&(g.v=='flota'||g.v=='cola')&&g.k>=1&&y-a<b*1.31){if(ya.length&&globos.length>1&&y<(1-V.y)/2*h-2){quita(g);continue}y=b*1.31+a}ya.push({x,y,w,a});g.g.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`}}
 function linea(n,t){const p=document.createElement('p'),b=document.createElement('b');b.textContent=n+' ';p.append(b,t);$('feed').append(p);while($('feed').children.length>3)$('feed').firstChild.remove()}
 // ---- Rondas
 // Cartel que enseña palabras que hacen algo. Se va turnando para que siempre haya una idea fácil de escribir.
@@ -313,7 +314,7 @@ function cuadro(now){
   L.b.forEach((b,i)=>{const s=i?1:-1;b.rotation.z=s*(.18+Math.max(gesto,fies?.95+Math.sin(t*6)*.15:0)*2.3+voz*.7+baila);b.rotation.x=-voz*.8*(i?1:.5)});
   for(let i=0;i<NP;i++){const p=P[i];if(p.t>0){p.t-=dt;p.vy-=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;M.compose(V.set(p.x,p.y,p.z),Q.setFromEuler(E.set(p.r+t*5,t*4,p.r)),W.setScalar(Math.min(1,p.t*2)))}else M.makeScale(0,0,0);part.setMatrixAt(i,M)}part.instanceMatrix.needsUpdate=true;
   if(fase!='espera')$('tiempo').firstChild.style.transform=`scaleX(${fase=='vota'?Math.max(0,(fin-now)/(VOTAR*1000)):0})`;
-  DJ?.cuadro(now);R.render(S,C);
+  DJ?.cuadro(now,dt);if(barraT)$('tiempo').firstChild.style.transform=`scaleX(${Math.max(0,Math.min(1,(barraT[0]-now)/barraT[1]))})`;R.render(S,C);
 }
 requestAnimationFrame(cuadro);
 // ---- Ensayo: público inventado. Nunca se mezcla con un chat real.
@@ -321,9 +322,9 @@ const BOTS=['Paqui','Iker_07','LolaMix','ElDelQuinto','Croqueta92','Nerea','Tito
 const DICEN=['llevo tortilla','huyo de mi jefe 😅','quiero ir en primera','mi ex vive en la Tierra','porque sí','soy pirata','tengo hambre','¡déjame subir!','quiero ver a mi abuela','no tengo wifi en casa','sé pilotar, creo','me da miedo volar','vengo por el fútbol','hoy es mi cumple 🎂','soy un robot','traigo croquetas para todos','quiero ver Marte','mi gato me ha echado','no he hecho los deberes','me lo merezco','Lolo, guapo','ayer soñé con este cohete','soy la reina de mi barrio','siempre es lunes aquí abajo'];
 let mudo=false;$('callar').onclick=()=>{mudo=!mudo;$('callar').textContent=mudo?'Que vuelva el público':'Probar sin comentarios'};
 function ensayo(){let i=0;const de=a=>a[Math.floor(Math.random()*a.length)];
-  const habla=n=>{if(mudo)return;const x=Math.random();comentario({id:'b'+n,nombre:n,texto:modo=='dibuja'?(x<.3?DJ.palabra:de(['un gato','pizza','¿un pez?','rojo','hola','ni idea','pista','una casa','un sombrero','comida','un dinosaurio'])):modo=='hucha'?(x<.12?de(DICEN):String(1+Math.floor(Math.random()*Math.min(HMAX,Math.max(4,falta()*1.15))))):modo=='cohete'||x<.18?de(DICEN):x<.6?'1':'2'})};
+  const habla=n=>{if(mudo)return;const x=Math.random();comentario({id:'b'+n,nombre:n,texto:modo=='puerta'?(x<.3?'sí':x<.55?'no':de(DICEN)):modo=='dibuja'?(x<.3?DJ.palabra:de(['un gato','pizza','¿un pez?','rojo','hola','ni idea','pista','una casa','un sombrero','comida','un dinosaurio'])):modo=='hucha'?(x<.12?de(DICEN):String(1+Math.floor(Math.random()*Math.min(HMAX,Math.max(4,falta()*1.15))))):modo=='cohete'||x<.18?de(DICEN):x<.6?'1':'2'})};
   for(const n of BOTS.slice(0,4))setTimeout(()=>habla(n),500+i++*700);
-  (function sigue(){setTimeout(()=>{const n=de(BOTS);if(modo=='dato'||!G.has('b'+n)&&G.size<9||modo=='hucha'&&G.size<14||modo=='dibuja'&&Math.random()<.5)habla(n);sigue()},modo!='dato'?1500+Math.random()*2500:350+Math.random()*750)})()}
+  (function sigue(){setTimeout(()=>{const n=de(BOTS);if(modo=='dato'||!G.has('b'+n)&&G.size<9||modo=='hucha'&&G.size<14||(modo=='dibuja'||modo=='puerta')&&Math.random()<.5)habla(n);sigue()},modo!='dato'?1500+Math.random()*2500:350+Math.random()*750)})()}
 // ---- Chat real de YouTube, leído desde la propia página (la clave se queda en este navegador)
 const API=new URLSearchParams(location.search).get('prueba')&&location.hostname=='localhost'?'http://localhost:9911':'https://www.googleapis.com/youtube/v3',LEER=5;  // cada lectura gasta 5 de las 10.000 unidades diarias: unas 2 h 45 min
 async function pide(ruta,p){const r=await fetch(`${API}/${ruta}?${new URLSearchParams(p)}`),j=await r.json();if(!r.ok)throw Object.assign(new Error(j.error?.message||r.status),{motivo:j.error?.errors?.[0]?.reason||''});return j}
@@ -388,10 +389,10 @@ function resumen(){mideH();guardaD();const e=$('resumen'),n=Object.values(D.gent
   const caen=V.map(([m,x])=>[m,x,Math.min(...V.filter(y=>y[0]>=m&&y[0]<=m+3).map(y=>y[1]))]).filter(c=>c[1]-c[2]>1).sort((a,b)=>(b[1]-b[2])-(a[1]-a[2])).reduce((a,c)=>a.length<3&&a.every(x=>Math.abs(x[0]-c[0])>3)?[...a,c]:a,[]).sort((a,b)=>a[0]-b[0]);
   const cada=[];for(let m=0;m<=(V.at(-1)?.[0]||0);m+=5){const x=V.filter(y=>y[0]>=m&&y[0]<m+5);if(x.length)cada.push(`${m}′ ${Math.max(...x.map(y=>y[1]))}`)}
   const c=Object.entries(D.cosas).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k} ${v}`).join(', '),g=n.sort((a,b)=>b.c-a.c).slice(0,9).map(x=>{const q=Math.round((x.z-x.a)/6e4);return`${x.n} ${x.c} (min ${minD(x.a)}${q?` al ${minD(x.z)}`:''})`}).join(' · ');
-  e.replaceChildren(h,l('Juego',{hucha:'La hucha exacta',cohete:'El cohete de Lolo',dato:'¿Dato o mentira?',dibuja:'¿Qué dibuja Lolo?'}[modo]+`, ${minD(Date.now())} min`),l('Espectadores a la vez',V.length?`máximo ${pico[1]} (min ${pico[0]}), media ${Math.round(V.reduce((a,b)=>a+b[1],0)/V.length)}`:'sin datos'),...(V.length?[l('Máximo cada 5 min',cada.slice(-24).join(' · ')),l('Cuándo se fue la gente',caen.map(x=>`min ${x[0]}, de ${x[1]} a ${x[2]}`).join(' · ')||'sin bajones claros')]:[]),
+  e.replaceChildren(h,l('Juego',{hucha:'La hucha exacta',cohete:'El cohete de Lolo',dato:'¿Dato o mentira?',dibuja:'¿Qué dibuja Lolo?',puerta:'¿Lo dejas pasar?'}[modo]+`, ${minD(Date.now())} min`),l('Espectadores a la vez',V.length?`máximo ${pico[1]} (min ${pico[0]}), media ${Math.round(V.reduce((a,b)=>a+b[1],0)/V.length)}`:'sin datos'),...(V.length?[l('Máximo cada 5 min',cada.slice(-24).join(' · ')),l('Cuándo se fue la gente',caen.map(x=>`min ${x[0]}, de ${x[1]} a ${x[2]}`).join(' · ')||'sin bajones claros')]:[]),
     l('Comentarios sin contar los tuyos',`${D.com} de ${n.length} ${n.length==1?'persona':'personas'}; ${n.filter(x=>x.c>1).length} repitieron`),l('Rato más largo sin comentarios',`${Math.round(D.hueco/6e4)} min, desde el ${D.huecoM}`),
-    ...(modo=='hucha'?[l('Huchas llenas',D.hu.llenas.length+(D.hu.llenas.length?` (de ${D.hu.llenas.slice(-8).join(', ')})`:'')+`. Reventadas: ${D.hu.rotas}. Retos superados: ${D.hu.retos}`)]:modo=='dibuja'?[l('Dibujos',`${D.di?.hechos||0}. Aciertos a tiempo: ${D.di?.bien||0}. Aciertos que llegaron con retraso: ${D.di?.tarde||0}`)]:modo=='cohete'?[l('Transformaciones',c||'ninguna')]:[]),
-    l('Quién comentó, cuánto y cuándo',g||'nadie'),...(D.feos?[l('Ocultados por el filtro',String(D.feos))]:[]),...(D.sin.length?[l(modo=='cohete'?'Sin transformación':'Otros mensajes',D.sin.slice(modo=='cohete'||modo=='dibuja'?-20:-10).join(' · '))]:[]));
+    ...(modo=='hucha'?[l('Huchas llenas',D.hu.llenas.length+(D.hu.llenas.length?` (de ${D.hu.llenas.slice(-8).join(', ')})`:'')+`. Reventadas: ${D.hu.rotas}. Retos superados: ${D.hu.retos}`)]:modo=='puerta'?[l('Visitas',`${D.di?.visitas||0}. Del chat en la cola: ${D.di?.cola||0}. Votos: ${D.di?.votos||0}, con retraso ${D.di?.tarde||0}. Líos: ${D.di?.lios||0}. Fiestas completas: ${D.di?.fiestas||0}`)]:modo=='dibuja'?[l('Dibujos',`${D.di?.hechos||0}. Aciertos a tiempo: ${D.di?.bien||0}. Aciertos que llegaron con retraso: ${D.di?.tarde||0}`)]:modo=='cohete'?[l('Transformaciones',c||'ninguna')]:[]),
+    l('Quién comentó, cuánto y cuándo',g||'nadie'),...(D.feos?[l('Ocultados por el filtro',String(D.feos))]:[]),...(D.sin.length?[l(modo=='cohete'?'Sin transformación':'Otros mensajes',D.sin.slice(modo!='hucha'&&modo!='dato'?-20:-10).join(' · '))]:[]));
   const f=document.createElement('p');f.textContent='Haz una captura y pásasela a Claude. Se quita al volver a emitir o con «Actualizar».';e.append(f);e.hidden=false}
 addEventListener('obsStreamingStopped',()=>{if(OBS&&guarda('dl_permiso'))resumen()});
 addEventListener('obsStreamingStarted',()=>{directoNuevo();$('resumen').hidden=true;D=VACIO();ultCom=Date.now()});
@@ -451,13 +452,13 @@ async function empieza(real){
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}   // en iPhone, que suene aunque esté en silencio
   if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();an=ac.createAnalyser();an.fftSize=256;an.connect(ac.destination)}ac.resume();filtro=$('filtro').checked;modo=document.querySelector('[name=modo]:checked').value;decorado();document.body.dataset.modo=modo;
   try{let con;if(OBS);else if(real&&PANEL)await panel('conecta');else if(real){const l=$('enlace').value.trim(),k=$('clave').value.trim();con=await conecta(l,k);try{localStorage.dl_enlace=l;localStorage.dl_clave=k}catch{}}
-    const datos=await(await fetch(modo=='dato'?'datos.json?v=15':modo=='hucha'?'hucha.json?v=12':modo=='dibuja'?'dibuja.json?v=19':'cohete.json?v=16')).json().catch(()=>{throw new Error('No se ha podido cargar el directo. Recarga la página.')});await document.fonts.load('44px Lilita');
+    const datos=await(await fetch(modo=='dato'?'datos.json?v=15':modo=='hucha'?'hucha.json?v=12':modo=='puerta'?'puerta.json?v=20':modo=='dibuja'?'dibuja.json?v=20':'cohete.json?v=16')).json().catch(()=>{throw new Error('No se ha podido cargar el directo. Recarga la página.')});await document.fonts.load('44px Lilita');
     if(real)for(const i of['f','ensayo','feed'])$(i).hidden=true;
     $('inicio').hidden=true;$('juego').hidden=false;sacaPandi();pintaE();invita();setInterval(base,230);
     const luz=()=>navigator.wakeLock?.request('screen').catch(()=>{});luz();document.addEventListener('visibilitychange',()=>{if(!document.hidden){luz();ac.resume()}});
-    if(OBS)ordenador().catch(e=>estado(e.message));else if(real&&PANEL)escuchaPanel();else if(real)escucha(con);else ensayo();if(modo=='dibuja'){DJ=creaDibuja({T,S,L,PANDI,G,$,pinta,nota,di,carga,espera,asciende,NV,aFlota,salta,suelta,fuegos,FIESTA,globo,muta,DISFRAZ,guarda,enFiesta,fuera,cuentaD:k=>{(D.di||={})[k]=(D.di[k]||0)+1;guardaD()},gesto:()=>gesto=1,pon,caja,baraja});DJ.juega(datos)}else({cohete:vuelo,hucha,dato:partida})[modo](datos)}
+    if(OBS)ordenador().catch(e=>estado(e.message));else if(real&&PANEL)escuchaPanel();else if(real)escucha(con);else ensayo();if(modo=='puerta'){DJ=creaPuerta({T,S,C,L,PANDI,G,$,pinta,nota,di,carga,espera,asciende,NV,aFlota,salta,suelta,fuegos,FIESTA,globo,quita,muta,viste,tira,rotulo,DISFRAZ,guarda,fuera,cuentaD:k=>{(D.di||={})[k]=(D.di[k]||0)+1;guardaD()},esc:{agua,patos,tiembla:s=>temblor=Math.max(temblor,s),abre:v=>abre=v,gesto:()=>gesto=1,cuenta:(f,d)=>{barraT=[f,d]}},pon,caja,cil,baraja,chof,quieto,TX,CX});DJ.juega(datos)}else if(modo=='dibuja'){DJ=creaDibuja({T,S,L,PANDI,G,$,pinta,nota,di,carga,espera,asciende,NV,aFlota,salta,suelta,fuegos,FIESTA,globo,muta,DISFRAZ,guarda,enFiesta,fuera,cuentaD:k=>{(D.di||={})[k]=(D.di[k]||0)+1;guardaD()},gesto:()=>gesto=1,pon,caja,baraja});DJ.juega(datos)}else({cohete:vuelo,hucha,dato:partida})[modo](datos)}
   catch(e){$('ir').disabled=$('irreal').disabled=false;$('aviso').textContent=e.message}}
 for(const m of document.querySelectorAll('[name=modo]'))m.onchange=()=>{modo=m.value;decorado()};
 $('ir').onclick=()=>empieza(false);$('real').onsubmit=e=>{e.preventDefault();empieza(true)};
 // En OBS (?obs) empieza solo. ?obs=dato abre «¿Dato o mentira?». En un navegador normal, el primer clic activa el sonido.
-if(OBS){const q=new URLSearchParams(location.search).get('obs');if(/^(dato|hucha|dibuja)$/.test(q))document.querySelector(`[value=${q}]`).checked=true;addEventListener('pointerdown',()=>ac?.resume());empieza(true)}
+if(OBS){const q=new URLSearchParams(location.search).get('obs');if(/^(dato|hucha|dibuja|puerta)$/.test(q))document.querySelector(`[value=${q}]`).checked=true;addEventListener('pointerdown',()=>ac?.resume());empieza(true)}
